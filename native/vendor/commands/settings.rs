@@ -71,15 +71,14 @@ pub async fn save_settings(
             != existing.codex_stack_subagent_reasoning_effort
         || merged.codex_stack_auto_review_model != existing.codex_stack_auto_review_model;
     let tray_style_changed = merged.native_tray_menu != existing.native_tray_menu;
+    let visible_apps_changed = merged.visible_apps.clone().unwrap_or_default()
+        != existing.visible_apps.clone().unwrap_or_default();
     let auto_update_disabled = existing.auto_update_enabled && !merged.auto_update_enabled;
     let without_login_changed =
         merged.codex_proxy_without_official_login != existing.codex_proxy_without_official_login;
     let preserve_login_changed = merged.preserve_codex_official_auth_on_switch
         != existing.preserve_codex_official_auth_on_switch;
-    crate::settings::update_settings(merged)?;
-
-    // 原生托盘菜单 / 托盘面板当场切换，不用重启。
-    let _ = tray_style_changed;
+    crate::settings::update_settings(merged).map_err(|error| error.to_string())?;
 
     // 关闭自动更新时立即释放内存里已下载的安装包字节，避免几十 MB 常驻进程。
     let _ = auto_update_disabled;

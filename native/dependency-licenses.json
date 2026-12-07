@@ -579,6 +579,26 @@
     ]
   },
   {
+    "name": "core-foundation",
+    "version": "0.10.1",
+    "license": "MIT OR Apache-2.0",
+    "repository": "https://github.com/servo/core-foundation-rs",
+    "noticeFiles": [
+      "LICENSE-APACHE",
+      "LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "core-foundation-sys",
+    "version": "0.8.7",
+    "license": "MIT OR Apache-2.0",
+    "repository": "https://github.com/servo/core-foundation-rs",
+    "noticeFiles": [
+      "LICENSE-APACHE",
+      "LICENSE-MIT"
+    ]
+  },
+  {
     "name": "cpufeatures",
     "version": "0.2.17",
     "license": "MIT OR Apache-2.0",
@@ -1246,6 +1266,16 @@
     ]
   },
   {
+    "name": "iana-time-zone-haiku",
+    "version": "0.1.2",
+    "license": "MIT OR Apache-2.0",
+    "repository": "https://github.com/strawlab/iana-time-zone",
+    "noticeFiles": [
+      "LICENSE-APACHE",
+      "LICENSE-MIT"
+    ]
+  },
+  {
     "name": "icu_collections",
     "version": "2.4.0",
     "license": "Unicode-3.0",
@@ -1683,7 +1713,7 @@
   },
   {
     "name": "nix",
-    "version": "0.30.1",
+    "version": "0.31.4",
     "license": "MIT",
     "repository": "https://github.com/nix-rust/nix",
     "noticeFiles": [
@@ -2060,7 +2090,7 @@
   },
   {
     "name": "process-wrap",
-    "version": "8.2.2",
+    "version": "10.0.2",
     "license": "Apache-2.0 OR MIT",
     "repository": "https://github.com/watchexec/process-wrap",
     "noticeFiles": [

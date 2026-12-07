@@ -11,6 +11,7 @@ import { resolveManagedAccountId } from "@/vendor/lib/authBinding";
 import { PROVIDER_TYPES } from "@/vendor/config/constants";
 import { QuotaBars, QuotaLines } from "@/vendor/components/quota/QuotaLines";
 import { useQuotaDisplay } from "@/vendor/components/quota/useQuotaDisplay";
+import { ManualQuotaIdle } from "@/vendor/components/SubscriptionQuotaFooter";
 import {
   failedLines,
   tierLine,
@@ -97,9 +98,14 @@ const CopilotQuotaFooter: React.FC<CopilotQuotaFooterProps> = ({
     data: quota,
     isFetching: loading,
     refetch,
+    manualIdle,
   } = useCopilotQuota(accountId, { enabled: true, autoQuery: isCurrent });
 
-  if (!quota) return null;
+  if (!quota) {
+    return manualIdle ? (
+      <ManualQuotaIdle inline={inline} loading={loading} refetch={refetch} />
+    ) : null;
+  }
 
   if (!quota.success) {
     return inline ? (

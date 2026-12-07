@@ -30,7 +30,7 @@ zstd = "0.13"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync", "net", "process"] }
 futures = "0.3"
 rmcp = { version = "0.8.5", features = ["client", "transport-async-rw", "transport-sse-client-reqwest", "transport-streamable-http-client-reqwest"] }
-process-wrap = { version = "8.2", features = ["tokio1"] }
+process-wrap = { version = "10.0.2", features = ["tokio1"] }
 async-stream = "0.3"
 bytes = "1.5"
 prost = "0.14"
@@ -63,6 +63,7 @@ rust_decimal = "1.33"
 uuid = { version = "1.11", features = ["v4"] }
 sha2 = "0.10"
 hmac = "0.12"
+ring = "0.17"
 subtle = "2.6"
 json5 = "0.4"
 json-five = "0.3.1"

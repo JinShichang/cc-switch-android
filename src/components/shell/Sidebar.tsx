@@ -1,5 +1,6 @@
 import { useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
+import { version } from "../../../package.json";
 import {
   ArrowLeft,
   BookOpen,
@@ -643,7 +644,6 @@ function SettingsDirectory({
 }: DirectoryProps) {
   const { t } = useTranslation();
   const hasUpdate = false;
-  const version = "0.2.0";
 
   return (
     <>

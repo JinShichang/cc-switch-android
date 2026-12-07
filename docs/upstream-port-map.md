@@ -1,6 +1,6 @@
 # 上游复用
 
-基线：CC Switch 4.0.40，aaf6ee963927ea0173e53ac00c1919840948ab22，MIT / Jason Young。
+基线：CC Switch 4.0.49，def5f2a05fc67410371060d0b4c61f3fa4894f72，MIT / Jason Young。
 
 | 模块 | Android 实现 |
 | --- | --- |
@@ -17,12 +17,12 @@
 | 首次供应商初始化 | provider_initialization.rs 调用原版启动导入条件；旧版重复官方 default 经私有备份后合并，不写 Codex 文件 |
 | 额外历史过滤 | history_filter.rs，按用户提供的 agentrouter 行为独立实现；路由、聚合共用设置，直连暂停 |
 
-tools/sync-upstream-core.py 可从指定参考仓库重新生成 native/vendor，共 422 个文件。upstream-manifest.json 记录原始文件 hash 和平台替换。平台差异：Tauri IPC/状态/事件替换为 JNI 与 Tokio；文档 I/O 使用 SAF；设备状态按目录 URI 隔离；模型目录指针使用已约定 guest 路径；只启用 Codex；无法探测其他应用进程时提示用户重启。其他 agent 的依赖模块可能仍被编译，但不提供选项或写入它们的文件。
+tools/sync-upstream-core.py 可从固定的参考仓库重新生成 native/vendor；实际文件清单、原始文件 hash 和平台替换记录在 upstream-manifest.json。平台差异：Tauri IPC/状态/事件替换为 JNI 与 Tokio；文档 I/O 使用 SAF；设备状态按目录 URI 隔离；模型目录指针使用同目录相对文件名，兼容读取旧 guest 绝对指针；认证冲突检查仍在首位，目录先于配置发布；只启用 Codex；无法探测其他应用进程时提示用户重启。其他 agent 的依赖模块可能仍被编译，但不提供选项或写入它们的文件。
 
 生产配置、认证、MCP 和提示词写入走原版 Rust 引擎；旧 Java 过滤代理已删除。部分旧版 TypeScript 配置辅助函数和 Java 单文件事务辅助函数仍保留用于兼容和测试，生产切换不调用这些写入计划。Android 模式面板复用原版内部组件，并适配手机布局。
 
 SAF 无法操作 Codex 宿主钥匙串、启动终端或安全迁移正在使用的 guest SQLite 历史数据库；这些操作没有伪装成成功。会话删除和桌面进程操作也未完成移植，需分别评估现有宿主接口。
 
-共享上游模块中的 Gemini、agy OAuth 客户端常量不随源码分发，改为可选的本地构建环境变量 CCSWITCH_GEMINI_OAUTH_CLIENT_ID / CCSWITCH_GEMINI_OAUTH_CLIENT_SECRET、CCSWITCH_AGY_OAUTH_CLIENT_ID / CCSWITCH_AGY_OAUTH_CLIENT_SECRET；未设置时不执行对应的 token 交换或刷新。Android 不提供这些客户端功能，Codex 的认证、配置及用量逻辑不受影响。
+共享上游模块中的 Gemini OAuth 客户端常量不随源码分发，改为可选的本地构建环境变量 CCSWITCH_GEMINI_OAUTH_CLIENT_ID / CCSWITCH_GEMINI_OAUTH_CLIENT_SECRET；未设置时不执行其 token 刷新。4.0.49 已移除旧 agy OAuth 与 quota 模块，同步器也删除对应的旧生成文件。Android 不提供这些客户端功能，Codex 的认证、配置及用量逻辑不受影响。
 
 Gitleaks 规则中 Google API Key 白名单的公开值和示例值使用等效单字符类正则表示，匹配范围与上游一致，避免仓库扫描将白名单内容误报为应用密钥。同步脚本会保留此转换，其他规则不变。

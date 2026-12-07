@@ -18,6 +18,7 @@ impl Documents {
     fn select(&self,name:&str){*self.current.lock().unwrap()=name.into();}
     fn put(&self,path:&str,text:&str){self.trees.lock().unwrap().entry(self.current.lock().unwrap().clone()).or_default().insert(path.into(),text.as_bytes().to_vec());}
     fn text(&self,path:&str)->Option<String>{self.trees.lock().unwrap().get(&*self.current.lock().unwrap()).and_then(|t|t.get(path)).map(|b|String::from_utf8(b.clone()).unwrap())}
+    fn remove(&self,path:&str){if let Some(tree)=self.trees.lock().unwrap().get_mut(&*self.current.lock().unwrap()){tree.remove(path);}}
 }
 impl platform::Documents for Documents {
     fn read(&self,path:&str)->std::io::Result<Option<Vec<u8>>>{
@@ -46,6 +47,20 @@ fn row(id:&str,base:&str,model:&str,filter:bool)->Value{
             "config":format!("model_provider = \"custom\"\nmodel = \"{model}\"\nmodel_reasoning_effort = \"high\"\n[model_providers.custom]\nname = \"{id}\"\nbase_url = \"{base}\"\nwire_api = \"responses\"\n")}})
 }
 const ORIGINAL:&str="model = 'gpt-5.5'\ncwd = '/home/codex/workspace'\ncli_auth_credentials_store = 'file'\n[mcp_servers.android]\ncommand = '/usr/local/bin/mcp-android'\nargs = ['--stdio']\n[projects.'/home/codex/workspace']\ntrust_level = 'trusted'\n[features]\nmulti_agent = true\n";
+const CATALOG:&str="cc-switch-model-catalog.json";
+fn assert_catalog_document(docs:&Documents){
+    let config:toml::Value=docs.text("config.toml").unwrap().parse().unwrap();
+    let pointer=config["model_catalog_json"].as_str().unwrap();
+    assert_eq!(pointer,CATALOG,"SAF config must refer to the same-directory document, not a guest or app-private absolute path");
+    let catalog:Value=serde_json::from_str(&docs.text(pointer).expect("config points to an existing SAF document")).unwrap();
+    assert!(!catalog["models"].as_array().unwrap().is_empty());
+}
+fn assert_catalog_published_before_config(docs:&Documents,start:usize){
+    let writes=docs.writes.lock().unwrap();let writes=&writes[start..];
+    let catalog=writes.iter().position(|path|path==CATALOG).expect("catalog publication");
+    let config=writes.iter().position(|path|path=="config.toml").expect("config publication");
+    assert!(catalog<config,"a new catalog must exist before config can refer to it: {writes:?}");
+}
 
 #[test]
 fn upstream_codex_saf_workflow(){
@@ -53,7 +68,7 @@ fn upstream_codex_saf_workflow(){
     let docs=Arc::new(Documents::default());docs.select("A");docs.put("config.toml",ORIGINAL);
     let payload=base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD,br#"{"sub":"fixture","exp":4102444800,"https://api.openai.com/auth":{"chatgpt_account_id":"fixture-workspace"}}"#);
     let token=format!("test.{payload}.test");
-    let login=json!({"auth_mode":"chatgpt","OPENAI_API_KEY":null,"tokens":{"access_token":token,"id_token":token,"refresh_token":"TEST_ONLY_REFRESH","account_id":"fixture-workspace"},"last_refresh":"2026-11-24T00:00:00Z"}).to_string();
+    let login=json!({"auth_mode":"chatgpt","OPENAI_API_KEY":null,"tokens":{"access_token":token,"id_token":token,"refresh_token":"TEST_ONLY_REFRESH","account_id":"fixture-workspace","login_owner_id":"fixture-owner","oauth_provenance":{"source":"fixture-cli-0.172"}},"last_refresh":"2026-11-24T00:00:00Z"}).to_string();
     docs.put("auth.json",&login);
     let legacy=json!({"providers":[row("legacy-history","https://example.invalid/v1","gpt-5.5",true)],"loginStashes":{"content://test/tree/A":{"logins":{"account:fixture-workspace":serde_json::from_str::<Value>(&login).unwrap()},"last":"account:fixture-workspace","version":1}},"uiData":{"settings":{"usageDashboardRefreshIntervalMs":120000},"pricing":[{"modelId":"migration-fixture","displayName":"Migration fixture","inputCostPerMillion":"1","outputCostPerMillion":"2","cacheReadCostPerMillion":"0.5","cacheCreationCostPerMillion":"0"}]}});
     api::initialize(dir.path().to_path_buf(),docs.clone(),legacy.clone()).unwrap();
@@ -136,11 +151,59 @@ fn upstream_codex_saf_workflow(){
         state.db.delete_provider(&cc_switch_android_core::AppType::Codex,"default").unwrap();
     }
     println!("PASS third-party and edited default profiles remain intact");
-    call("saveProvider",json!({"provider":row("A","http://127.0.0.1:1/v1","gpt-5.5",false)}));
-    call("saveProvider",json!({"provider":row("B","http://127.0.0.1:2/v1","gpt-5.5",false)}));
+    for (id,base,model) in [("A","http://127.0.0.1:1/v1","gpt-5.5"),("B","http://127.0.0.1:2/v1","gpt-5.4")] {
+        let mut provider=row(id,base,model,false);
+        provider["settingsConfig"]["modelCatalog"]=json!({"models":[{"model":model}]});
+        call("saveProvider",json!({"provider":provider}));
+    }
     let view=call("get_provider_editor_view",json!({"provider":row("A","http://127.0.0.1:1/v1","gpt-5.5",false)}));
     assert!(view["settings"]["config"].as_str().unwrap().contains("mcp_servers.android"));
+    // First catalog publication fails after auth was stashed. Config must stay
+    // usable until recovery publishes the catalog and only then its new pointer.
+    docs.remove(CATALOG);
+    let before=docs.text("config.toml");
+    let writes_before=docs.writes.lock().unwrap().len();
+    *docs.fail.lock().unwrap()=Some(CATALOG.into());
+    assert!(api::call("switch_provider",json!({"id":"A"})).is_err());
+    assert_eq!(docs.text("config.toml"),before);
+    assert!(docs.text(CATALOG).is_none());
+    assert!(!docs.writes.lock().unwrap()[writes_before..].iter().any(|path|path=="config.toml"));
+    assert_eq!(call("bootstrap",json!({}))["pendingRecovery"],true);
+    call("recover",json!({}));
+    assert_catalog_document(&docs);
+    assert_catalog_published_before_config(&docs,writes_before);
+    {
+        let writes=docs.writes.lock().unwrap();let writes=&writes[writes_before..];
+        assert!(writes.iter().position(|path|path=="auth.json").unwrap()<writes.iter().position(|path|path==CATALOG).unwrap(),"guarded auth publication remains first");
+    }
+    assert_eq!(call("bootstrap",json!({}))["pendingRecovery"],false);
+    assert_eq!(call("bootstrap",json!({}))["currentProviderId"],"A");
+    println!("PASS first SAF catalog failure leaves config unchanged and recovery publishes catalog before config");
+
+    // Read old broken Android pointers for compatibility, but never generate one.
+    let mut legacy:toml_edit::DocumentMut=docs.text("config.toml").unwrap().parse().unwrap();
+    legacy["model_catalog_json"]=toml_edit::value("/home/codex/.codex/cc-switch-model-catalog.json");
+    docs.put("config.toml",&legacy.to_string());
+    let before=docs.text("config.toml");let catalog_before=docs.text(CATALOG);
+    let writes_before=docs.writes.lock().unwrap().len();
+    *docs.fail.lock().unwrap()=Some(CATALOG.into());
+    assert!(api::call("switch_provider",json!({"id":"B"})).is_err());
+    assert_eq!(docs.text("config.toml"),before);
+    assert_eq!(docs.text(CATALOG),catalog_before);
+    assert!(!docs.writes.lock().unwrap()[writes_before..].iter().any(|path|path=="config.toml"));
+    assert_eq!(call("bootstrap",json!({}))["pendingRecovery"],false,"no document was published, so abandon the failed update");
+    call("recover",json!({}));
+    assert_eq!(docs.text("config.toml"),before);
+    assert_eq!(docs.text(CATALOG),catalog_before);
+    assert_eq!(call("bootstrap",json!({}))["currentProviderId"],"A");
+    let writes_before=docs.writes.lock().unwrap().len();
+    call("switch_provider",json!({"id":"B"}));
+    assert_catalog_document(&docs);
+    assert_catalog_published_before_config(&docs,writes_before);
+    assert_eq!(call("bootstrap",json!({}))["pendingRecovery"],false);
     call("switch_provider",json!({"id":"A"}));
+    assert_catalog_document(&docs);
+    println!("PASS existing SAF catalog failure preserves config/state and the next switch repairs legacy pointers");
     let config=docs.text("config.toml").unwrap();
     let parsed:toml::Value=config.parse().unwrap();
     assert_eq!(parsed["model_providers"]["custom"]["experimental_bearer_token"].as_str(),Some("TEST_ONLY_A"));
@@ -311,4 +374,21 @@ fn upstream_codex_saf_workflow(){
     assert_eq!(call("bootstrap",json!({}))["pendingRecovery"],false);call("recover",json!({}));assert_eq!(docs.text("config.toml").unwrap(),"# Tree B must remain unchanged\n");
     docs.select("A");call("bindDocuments",json!({"uri":"content://test/tree/A"}));assert_eq!(call("bootstrap",json!({}))["pendingRecovery"],true);call("recover",json!({}));
     println!("PASS pending operation cannot be replayed into a different SAF tree");
+    // An official card with an OAuth snapshot intentionally requests that
+    // identity. Use a follow-current official card to test restoring the last
+    // login; never make an account-specific card silently pick another login.
+    call("saveProvider",json!({"provider":{"id":"follow-native-official","name":"Follow current native login","category":"official","settingsConfig":{"auth":{},"config":ORIGINAL}}}));
+    call("switch_provider",json!({"id":"codex-official"}));
+    let key_login=json!({"auth_mode":"apikey","OPENAI_API_KEY":"TEST_ONLY_USER_LOGIN"});
+    docs.put("auth.json",&key_login.to_string());
+    // The original import classified this key-only login as non-official. Its
+    // config has no third-party endpoint, so the row is not evidence that CCS
+    // left this key behind (#10195). It must still be stashed, not discarded.
+    call("saveProvider",json!({"provider":{"id":"imported-key-login","name":"Imported user key","category":"custom","settingsConfig":{"auth":key_login,"config":ORIGINAL}}}));
+    call("switch_provider",json!({"id":"B"}));
+    let stash:Value=serde_json::from_slice(&std::fs::read(platform::document_state_directory().unwrap().join("codex-login-stash.json")).unwrap()).unwrap();
+    assert_eq!(stash["logins"]["api-key"],key_login,"the user's imported key is stashed instead of classified as third-party residue");
+    call("switch_provider",json!({"id":"follow-native-official"}));
+    assert_eq!(serde_json::from_str::<Value>(&docs.text("auth.json").unwrap()).unwrap(),key_login);
+    println!("PASS CLI bookkeeping fields survive login preservation and the user's key-only login is stashed/restored");
 }

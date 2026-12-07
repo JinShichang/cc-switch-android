@@ -10,6 +10,7 @@ pub(crate) mod settings;
 pub struct CodexOAuthState(pub Arc<crate::proxy::providers::codex_oauth_auth::CodexOAuthManager>);
 pub struct CopilotAuthState(pub Arc<RwLock<crate::proxy::providers::copilot_auth::CopilotAuthManager>>);
 pub struct XaiOAuthState(pub Arc<RwLock<crate::proxy::providers::xai_oauth_auth::XaiOAuthManager>>);
+pub(crate) const AGY_CONFIG_DIR_ENV: &str = "CC_SWITCH_AGY_CONFIG_DIR";
 pub fn cached_login_shell_path() -> Option<String> { None }
 pub fn merge_path_segments(first: &str, second: &str) -> String { format!("{first}:{second}") }
 pub fn local_tool_version(_: &str) -> Option<String> { None }

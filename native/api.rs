@@ -13,6 +13,14 @@ static STATE: OnceLock<AppState> = OnceLock::new();
 static HANDLE: OnceLock<AppHandle> = OnceLock::new();
 static CALL_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+fn upstream_version() -> &'static str {
+    static VERSION: OnceLock<String> = OnceLock::new();
+    VERSION.get_or_init(|| {
+        let manifest: Value = serde_json::from_str(include_str!("upstream-manifest.json")).expect("generated upstream manifest");
+        manifest["version"].as_str().expect("upstream version").to_owned()
+    }).as_str()
+}
+
 fn encoded<T: Serialize>(value: T) -> Result<Value, String> { serde_json::to_value(value).map_err(|e| e.to_string()) }
 fn required<'a>(args: &'a Value, name: &str) -> Result<&'a str, String> {
     args[name].as_str().ok_or_else(|| format!("缺少参数 {name}"))
@@ -146,7 +154,7 @@ fn bootstrap() -> Result<Value, String> {
         "prompts": state.db.get_prompts(&AppType::Codex).map_err(|e|e.to_string())?.values().collect::<Vec<_>>(),
         "currentProviderId": current, "mode": mode,
         "pendingRecovery": crate::mode::state::pending(&crate::live::engine::DeviceStore::for_device(), "codex").map_err(|e|e.to_string())?.is_some(),
-        "backendVersion": "4.0.40",
+        "backendVersion": upstream_version(),
         "providerInitialization": state.db.get_setting("android_initial_import_v1").map_err(|e| e.to_string())?.is_some(),
     }))
 }
@@ -397,7 +405,7 @@ pub fn call(command: &str, args: Value) -> Result<Value, String> {
         "fetch_models_for_config" => {
             let user_agent=optional(&args,"userAgent").map(http::HeaderValue::from_str).transpose().map_err(|e|e.to_string())?;
             let headers:Option<std::collections::BTreeMap<String,String>>=if args["requestHeaders"].is_object(){Some(serde_json::from_value(args["requestHeaders"].clone()).map_err(|e|e.to_string())?)}else{None};
-            encoded(crate::platform::async_runtime::block_on(crate::services::model_fetch::fetch_models(required(&args,"baseUrl")?,args["apiKey"].as_str().unwrap_or(""),args["isFullUrl"].as_bool().unwrap_or(false),optional(&args,"modelsUrl"),user_agent,optional(&args,"apiFormat"),headers.as_ref()))?)
+            encoded(crate::platform::async_runtime::block_on(crate::services::model_fetch::fetch_models(required(&args,"baseUrl")?,args["apiKey"].as_str().unwrap_or(""),args["isFullUrl"].as_bool().unwrap_or(false),optional(&args,"modelsUrl"),user_agent,optional(&args,"apiFormat"),headers.as_ref(),false))?)
         }
         "test_api_endpoints" => encoded(crate::platform::async_runtime::block_on(crate::services::speedtest::SpeedtestService::test_endpoints(serde_json::from_value(args["urls"].clone()).map_err(|e|e.to_string())?,args["timeoutSecs"].as_u64())).map_err(|e|e.to_string())?),
         "get_usage_summary" => encoded(state.db.get_usage_summary(start,end,Some("codex"),name,model).map_err(|e|e.to_string())?),

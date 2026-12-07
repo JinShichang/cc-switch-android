@@ -577,7 +577,12 @@ fn is_cc_switch_catalog(value: &str) -> bool {
 /// 目录（`\\wsl.localhost\...`）——绝对形态对读取器无意义，保留裸文件名由
 /// Codex 按自己的配置目录解析（#3614）。
 pub(crate) fn catalog_pointer_value(config_dir: &Path) -> String {
-    if crate::platform::relative(&config_dir.join(CATALOG_FILENAME)).is_some() { return format!("/home/codex/.codex/{CATALOG_FILENAME}"); }
+    // SAF exposes the selected Codex config directory, not its runtime's absolute
+    // path. Keep the catalog beside config.toml for both native Termux and proot.
+    // Codex 0.174.0 also resolves this during custom permission-profile reloads.
+    if crate::platform::relative(&config_dir.join(CATALOG_FILENAME)).is_some() {
+        return CATALOG_FILENAME.to_string();
+    }
     let catalog_path = config_dir.join(CATALOG_FILENAME);
     let text = catalog_path.to_string_lossy();
     let is_unc = text.starts_with(r"\\") || text.starts_with("//");

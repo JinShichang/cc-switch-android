@@ -9,8 +9,8 @@ android {
         ndk { abiFilters 'arm64-v8a' }
         minSdk 30
         targetSdk 37
-        versionCode 9
-        versionName '0.4.3'
+        versionCode 10
+        versionName '0.4.4'
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -26,14 +26,20 @@ android {
         }
     }
     buildTypes {
-        debug { debuggable true }
-        release {
-            minifyEnabled false
-            if (System.getenv('CCSWITCH_SIGNING_KEYSTORE')) signingConfig signingConfigs.local
+        debug {
+            debuggable true
+            // Preserve the installed app's signing identity; never use Gradle's default debug key.
+            signingConfig System.getenv('CCSWITCH_SIGNING_KEYSTORE') ? signingConfigs.local : null
         }
     }
     packaging { jniLibs { useLegacyPackaging false } }
     // ARM64 Rust core is built with tools/build-core.sh; 16 KB ELF alignment.
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType('release')) { variantBuilder ->
+        variantBuilder.enable = false
+    }
 }
 
 dependencies {

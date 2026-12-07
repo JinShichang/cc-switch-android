@@ -59,7 +59,12 @@ export function ModeControl({providers,onChanged,onView,onError,onApplyRequest}:
     else if(view!=='direct'&&mode.mode==='direct')setDialog({kind:'enter',target:view});
   },[onApplyRequest?.nonce]);
   const change=async(work:()=>Promise<unknown>)=>{
-    setBusy(true);try{await work();await refresh();await onChanged();await query.invalidateQueries();}catch(e){onError((e as Error).message);throw e;}finally{setBusy(false);}
+    setBusy(true);try{await work();await refresh();await onChanged();await query.invalidateQueries();}catch(e){
+      // A multi-step transition may already have changed the native mode.
+      // Reload the authoritative state without replacing the original error.
+      await Promise.allSettled([refresh(),onChanged(),query.invalidateQueries()]);
+      onError((e as Error).message);throw e;
+    }finally{setBusy(false);}
   };
   const moveQueue=(providerId:string,delta:-1|1)=>{
     const updates=queueMoveSortUpdates(queue,Object.fromEntries(providers.map(p=>[p.id,p])),providerId,delta);

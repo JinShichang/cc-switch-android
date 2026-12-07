@@ -132,7 +132,6 @@ export function ProviderEditor({
             modelCatalog: {
               models,
               autoReviewModel: c.codexAutoReviewModel,
-              officialSpeedTiers: c.codexOfficialSpeedTiers,
             },
           },
           meta: {
@@ -243,8 +242,6 @@ export function ProviderEditor({
             onCatalogModelsChange={c.setCodexCatalogModels}
             autoReviewModel={c.codexAutoReviewModel}
             onAutoReviewModelChange={c.setCodexAutoReviewModel}
-            officialSpeedTiers={c.codexOfficialSpeedTiers}
-            onOfficialSpeedTiersChange={c.setCodexOfficialSpeedTiers}
             billingMultiplier={meta.billingMultiplier ?? ""}
             onBillingMultiplierChange={(v) => change("billingMultiplier", v)}
             customUserAgent={meta.customUserAgent ?? ""}

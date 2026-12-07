@@ -9,6 +9,8 @@ mod claude_desktop_config;
 mod claude_mcp;
 #[path = "vendor/claude_plugin.rs"]
 mod claude_plugin;
+#[path = "vendor/codebuddy_config.rs"]
+mod codebuddy_config;
 #[path = "vendor/codex_config.rs"]
 mod codex_config;
 #[path = "vendor/codex_history_migration.rs"]
@@ -21,6 +23,8 @@ mod codex_state_db;
 mod config;
 #[path = "vendor/copilot_config.rs"]
 mod copilot_config;
+#[path = "vendor/copilot_vscode.rs"]
+mod copilot_vscode;
 #[path = "vendor/database/mod.rs"]
 mod database;
 #[path = "vendor/deeplink/mod.rs"]
@@ -73,6 +77,12 @@ mod provider;
 mod provider_kind;
 #[path = "vendor/proxy/mod.rs"]
 mod proxy;
+#[path = "vendor/qoder_accounts.rs"]
+mod qoder_accounts;
+#[path = "vendor/qoder_config.rs"]
+mod qoder_config;
+#[path = "vendor/qoder_models.rs"]
+mod qoder_models;
 #[path = "vendor/services/mod.rs"]
 mod services;
 #[path = "vendor/session_manager/mod.rs"]
@@ -92,3 +102,5 @@ mod usage_events;
 mod usage_script;
 #[path = "vendor/workbuddy_config.rs"]
 mod workbuddy_config;
+#[path = "vendor/zcode_config.rs"]
+mod zcode_config;

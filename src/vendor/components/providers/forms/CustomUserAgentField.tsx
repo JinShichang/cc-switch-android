@@ -26,7 +26,7 @@ interface CustomUserAgentFieldProps {
  * 供应商级自定义 User-Agent 字段（Claude / Codex 表单共用）。
  *
  * 含标签 + 输入框 + 右侧预设下拉菜单 + 实时合法性提示。校验口径与后端
- * `parse_custom_user_agent` 一致（见 `@/vendor/lib/userAgent`），非法时给非阻断红字提示
+ * `parse_custom_user_agent` 一致（见 `@/lib/userAgent`），非法时给非阻断红字提示
  * （运行时仍会静默忽略）。
  */
 export function CustomUserAgentField({

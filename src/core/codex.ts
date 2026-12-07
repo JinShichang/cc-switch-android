@@ -1,6 +1,7 @@
 // Read-only UI summaries, validation and portable provider import/export.
 // All native mutations and provider editor projections use the upstream Rust backend.
-// Upstream: aaf6ee963927ea0173e53ac00c1919840948ab22, 4.0.40 (MIT, Jason Young).
+// UI compatibility helpers audited against CC Switch 4.0.49,
+// def5f2a05fc67410371060d0b4c61f3fa4894f72 (MIT, Jason Young).
 // File authentication follows upstream; system keyrings remain Codex-owned.
 import { modelCatalog } from "./modelCatalog.ts";
 import { stringify } from "smol-toml";

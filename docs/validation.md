@@ -1,5 +1,33 @@
 # 验证记录
 
+## 0.4.4 模型目录路径修复与上游更新
+
+基线升级为官方 CC Switch 4.0.49 / `def5f2a05fc67410371060d0b4c61f3fa4894f72`，原生与界面来源清单分别核对 455、373 项原始文件哈希，全部匹配固定提交。同步器校验提交、版本和参考工作树；UI `--check` 不产生输出。
+
+此次启动失败来自 Android CCS 将 Debian guest 绝对路径写入原生 Termux CLI 的 `model_catalog_json`。现在生成同目录 `cc-switch-model-catalog.json`，兼容读取旧指针；发布顺序为 guarded auth → catalog → config，目录发布失败不会提前提交依赖它的配置。手机已先备份原配置，仅替换该指针，其他 TOML 内容与权限保留；现有原版 CLI 的 `initialize` 和 `config/read` 成功，未发送模型请求。没有重编 Codex。
+
+一并修正升级集成中的每模型 Fast/Lite 显式关闭值、旧 Fast 迁移、模式切换失败后的状态刷新、重复数据库通知及 Android 条件编译缺口。后端版本取自来源清单，关于页和设置侧栏版本统一读取 package.json。
+
+已完成的验证：
+
+- 45 项 TypeScript 测试通过，含实际表单 mapper、Android 命令路由和 JSON 桥的 Fast/Lite、登录意图、并发回复与失败传播契约。
+- 默认原生入口中的 SAF 全流程及 schema 27→31 迁移均通过。覆盖目录先于配置发布、失败恢复、认证保留、路由/SSE、Stack/故障转移、会话与用量隔离；迁移使用真实磁盘数据库和两次独立启动，校验数据保留、备份、外键及 SQLite 完整性，禁止 SAF 写入。
+- ARM64 Rust 核心重新编译成功；生产 Web 类型检查与构建成功；15 项 Android 辅助单元测试通过，lint 为 No issues found。最终仅追加侧栏版本来源修正，再次构建 Web、APK 和 lint，复用刚通过且未改动的测试及原生库。
+- 本机浏览器在 360×792 浅色和 792×360 深色下核对表单、Fast/Lite 选项及预览保存拒绝提示，无文档横向溢出。最终资源重新加载后，设置侧栏与关于页均显示 0.4.4，无控制台错误或警告。浏览器未模拟真实持久保存，不能替代 Android WebView/SAF 验收。
+- 最终 APK 的包名、版本、debuggable、旧版证书、v2 签名、zipalign 16 KB、全部原生 ELF 16 KB 对齐，以及包内原生库/50 个 Web 文件与本次构建输出的一致性均通过；未包含测试 fixture。
+
+| 0.4.4 产物 | 结果 |
+| --- | --- |
+| APK | cc-switch-android-0.4.4.apk，29,595,122 字节 |
+| 版本 | 0.4.4 / versionCode 10，debug，ARM64，Android 11+，targetSdk 37 |
+| SHA-256 | 3ef0122c3c2e14df2807f09d5f55ddf91467b021c03dc8fa4244d5c9dd1d8859 |
+| 签名证书 SHA-256 | 8edf40669ceef43ac4098b74f37edf152226972644a2e2a86b05b337d9d3cca9，沿用 0.4.3 |
+| 完整测试日志 | ../builds/cc-switch-android/logs/build-20261207-121240.log（交付工作区） |
+| 最终打包日志 | ../builds/cc-switch-android/logs/build-20261207-121955.log（交付工作区） |
+| 结构与浏览器证据 | ../builds/ccs-provider-startup-2026-12-07/apk-verification.json、browser-validation.json（交付工作区） |
+
+新 APK 尚未安装到手机。待覆盖安装后验证真实供应商切换、完全退出并重启 Codex、模型列表及新会话请求；本次不将 CLI 配置加载成功或本机模拟测试宣称为完整手机回归。修复版安装前不要用旧 CCS 再次切换供应商，以免重新写入旧路径。
+
 ## 0.4.3 供应商状态和图标
 
 供应商按钮之前依据切换前的文件快照显示“已启用”，而卡片标记依据原生当前供应商 ID，导致同一屏出现两个当前状态。现在按钮、标记与背景统一使用上游返回的 `currentProviderId`。写入完成后立即更新，并使旧快照失效；连续切换不再要求手动刷新。打开当前配置或 MCP 页时再读取文件内容，没有新增写后比对或修改配置写入流程。“已启用”表示 CC Switch 当前选定方案，运行中的 Codex 仍需要重启后确认。

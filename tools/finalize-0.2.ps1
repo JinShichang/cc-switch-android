@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+throw 'This historical 0.2.0 finalization script is retired. Use tools/build.ps1 to build the current debug APK with the existing signing identity.'
 $taskProject = Split-Path $PSScriptRoot -Parent
 $taskTooling = [IO.Path]::GetFullPath((Join-Path $taskProject '../.tooling'))
 $taskOutput = [IO.Path]::GetFullPath((Join-Path $taskProject '../builds/cc-switch-android'))

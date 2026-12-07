@@ -7,4 +7,4 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_TARGET_DIR="$HOME/cc-switch-android-cache/target"
 export CARGO_BUILD_JOBS=6
 cd "$task_root/native"
-cargo test --test saf_integration "$@" -- --nocapture 2>&1 | tee "$task_logs/native-core-integration-tests.log"
+cargo test --test saf_integration --test schema_upgrade "$@" -- --nocapture 2>&1 | tee "$task_logs/native-core-integration-tests.log"

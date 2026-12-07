@@ -7,7 +7,8 @@ lock=tomllib.loads((project/'native/Cargo.lock').read_text(encoding='utf-8'))
 registries=list((Path.home()/'.cargo/registry/src').glob('*'))
 supplement_dir=project/'licenses/native'
 supplements=json.loads((supplement_dir/'sources.json').read_text(encoding='utf-8')) if (supplement_dir/'sources.json').exists() else {}
-sections=['CC Switch Android native dependency licenses\nUpstream CC Switch 4.0.40 (MIT, Jason Young).\n\n'+(project/'LICENSE').read_text(encoding='utf-8')]
+upstream=json.loads((project/'native/upstream-manifest.json').read_text(encoding='utf-8'))
+sections=['CC Switch Android native dependency licenses\nUpstream CC Switch '+upstream['version']+' (MIT, Jason Young), commit '+upstream['commit']+'.\n\n'+(project/'LICENSE').read_text(encoding='utf-8')]
 inventory=[]
 missing=[]
 for package in sorted(lock['package'],key=lambda p:(p['name'],p['version'])):

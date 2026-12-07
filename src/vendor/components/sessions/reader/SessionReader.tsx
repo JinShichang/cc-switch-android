@@ -13,7 +13,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown } from "lucide-react";
 
 import { Button } from "@/vendor/components/ui/button";
-import type { SessionTranscriptResult } from "@/vendor/lib/query/sessions";
+import {
+  clearSessionImageCache,
+  type SessionTranscriptResult,
+} from "@/vendor/lib/query/sessions";
 import { toast } from "@/vendor/lib/toast";
 
 import { sessionsApi } from "@/vendor/lib/api";
@@ -33,6 +36,7 @@ import {
   agentTurnTs,
 } from "./SessionAgentAvatar";
 import { SessionFinalReply } from "./SessionFinalReply";
+import { SessionChapterRow } from "./SessionChapterRow";
 import { SessionOutline } from "./SessionOutline";
 import { SessionQuestion } from "./SessionQuestion";
 import {
@@ -45,6 +49,7 @@ import { isFailureStep } from "./toolSummary";
 import {
   buildTurnIndex,
   buildTurns,
+  chapterRowKey,
   estimateRowHeight,
   findMatchPositionForMessage,
   findMatchRowIndex,
@@ -55,6 +60,7 @@ import {
   type ReaderRow,
   type SearchMatch,
   type SessionTurn,
+  type TurnChapter,
 } from "./turns";
 
 /** 「展开全部过程」偏好（与会话列表的分组方式一样存在 localStorage） */
@@ -183,6 +189,9 @@ export function SessionReader({
   const findInputRef = useRef<HTMLInputElement>(null);
   const findButtonRef = useRef<HTMLButtonElement>(null);
 
+  // 离开阅读页时立即释放缓存的会话图片 Blob URL，避免常驻 WebView 内存
+  useEffect(() => () => clearSessionImageCache(), []);
+
   const [filter, setFilter] = useState<ReaderFilter>("all");
   const [expandAll, setExpandAll] = useState(readExpandAll);
   const [showInjected, setShowInjected] = useState(false);
@@ -197,7 +206,7 @@ export function SessionReader({
   // 右侧对话目录：默认打开，开关记在本地
   const [outlineOpen, setOutlineOpen] = useState(() => {
     try {
-      return window.localStorage.getItem(OUTLINE_STORAGE_KEY) === "true" || (window.innerWidth >= 640 && window.localStorage.getItem(OUTLINE_STORAGE_KEY) !== "false");
+      return window.localStorage.getItem(OUTLINE_STORAGE_KEY) !== "false";
     } catch {
       return true;
     }
@@ -350,6 +359,16 @@ export function SessionReader({
           (row) => row.turn === turn.index && AGENT_ROW_KINDS.has(row.kind),
         );
       }
+      scrollToRow(index >= 0 ? index : findTurnRowIndex(rows, turns, turn.key));
+    },
+    [rows, scrollToRow, turns],
+  );
+
+  /** 目录里点章节：跳到章节行；被「只看改动」过滤掉时退回这一轮的第一行 */
+  const jumpToChapter = useCallback(
+    (turn: SessionTurn, chapter: TurnChapter) => {
+      const key = chapterRowKey(turn, chapter);
+      const index = rows.findIndex((row) => row.key === key);
       scrollToRow(index >= 0 ? index : findTurnRowIndex(rows, turns, turn.key));
     },
     [rows, scrollToRow, turns],
@@ -511,9 +530,13 @@ export function SessionReader({
         ? t("sessionManager.noResumeHermes", {
             defaultValue: "暂不支持从命令行恢复 Hermes 会话",
           })
-        : t("sessionManager.noResumeCommand", {
-            defaultValue: "此会话无法恢复",
-          })
+        : session.providerId === "agy"
+          ? t("sessionManager.noResumeAgyDesktop", {
+              defaultValue: "请在 Antigravity 桌面应用中继续此会话",
+            })
+          : t("sessionManager.noResumeCommand", {
+              defaultValue: "此会话无法恢复",
+            })
     : null;
 
   const loadingFirst =
@@ -629,6 +652,8 @@ export function SessionReader({
             />
           </div>
         ) : null;
+      case "chapter":
+        return <SessionChapterRow chapter={row.chapter} />;
       case "event":
         return <SessionEventRow block={row.block} body={row.body} />;
       case "injected":
@@ -833,6 +858,7 @@ export function SessionReader({
               activeTurn={activeTurn}
               onJumpQuestion={jumpToQuestion}
               onJumpReply={jumpToReply}
+              onJumpChapter={jumpToChapter}
             />
           )}
         </div>

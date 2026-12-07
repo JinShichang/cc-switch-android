@@ -213,6 +213,7 @@ export function sessionUsage(data: EventFile): UsageParseResult {
         pricingModel: normalized,
         costMultiplier: "1",
         inputTokens: usage.input,
+        freshInputTokens: Math.max(0, usage.input - cached - written),
         outputTokens: usage.output,
         cacheReadTokens: cached,
         cacheCreationTokens: written,

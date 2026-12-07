@@ -1,5 +1,6 @@
 // Faithful port of services/provider/codex_login.rs and its codex_config helpers.
-// CC Switch 4.0.40, aaf6ee963927ea0173e53ac00c1919840948ab22.
+// Login planner unchanged upstream through CC Switch 4.0.49,
+// def5f2a05fc67410371060d0b4c61f3fa4894f72; production writes use native Rust.
 // MIT License, Copyright (c) 2025 Jason Young. See LICENSE.
 // SAF and encrypted device storage are handled separately by the Android bridge.
 import { canonical } from "../core/tomlPatch.ts";
