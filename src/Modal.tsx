@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { mt } from "./i18n";
 import { X, Eye, EyeOff, ArrowLeft, Check } from "lucide-react";
 import type { Provider, AuthKind } from "./core/types";
 import {
@@ -10,7 +12,7 @@ import {
 } from "./core/codex";
 import { patchPath } from "./core/tomlPatch";
 const errorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : "操作未完成";
+  error instanceof Error ? error.message : mt("操作未完成");
 export function Modal({
   title,
   children,
@@ -22,6 +24,7 @@ export function Modal({
   onClose: () => void;
   busy?: boolean;
 }) {
+  useTranslation();
   const element = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -85,9 +88,10 @@ export function Modal({
         <header className="modal-header">
           <h2>{title}</h2>
           <button
+            type="button"
             className="icon-button"
             disabled={busy}
-            aria-label="关闭"
+            aria-label={mt("关闭")}
             onClick={onClose}
           >
             <X />

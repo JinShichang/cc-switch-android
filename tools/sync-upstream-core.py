@@ -16,8 +16,8 @@ PROJECT = Path(__file__).resolve().parents[1]
 UPSTREAM = PROJECT.parent / "references" / "cc-switch"
 DEST = PROJECT / "native" / "vendor"
 SOURCE = UPSTREAM / "src-tauri" / "src"
-PINNED_VERSION = "4.0.49"
-PINNED_COMMIT = "def5f2a05fc67410371060d0b4c61f3fa4894f72"
+PINNED_VERSION = "4.0.55"
+PINNED_COMMIT = "82082b4c32a037206b04cfa071ebbde67ec785dd"
 ROOT_MODULES = """agy_config app_config claude_desktop_config claude_mcp claude_plugin codebuddy_config
 codex_config codex_history_migration codex_rollout_file codex_state_db config
 copilot_config copilot_vscode database deeplink dsh_config error gemini_config gemini_mcp grok_auth
@@ -153,7 +153,10 @@ for module in ROOT_MODULES:
                 text = text.replace("pub(crate) fn commit_staged(tmp: &Path, path: &Path) -> Result<(), AppError> {", "pub(crate) fn commit_staged(tmp: &Path, path: &Path) -> Result<(), AppError> {\n    if crate::platform::relative(path).is_some() {\n        let bytes = fs::read(tmp).map_err(|e| AppError::io(tmp, e))?;\n        if let Some(result) = crate::platform::write_document(path, &bytes) {\n            result.map_err(|e| AppError::io(path, e))?;\n            let _ = fs::remove_file(tmp);\n            return Ok(());\n        }\n        return Err(AppError::Config(\"SAF 尚未初始化\".into()));\n    }")
                 substitutions.append("Live document I/O -> SAF; native staged files -> private Android staging directory")
             if key == "live/engine.rs":
-                text = text.replace('Self::at(crate::config::get_home_dir().join(".cc-switch"))', 'Self::at(crate::platform::document_state_directory().unwrap_or_else(|| crate::config::get_home_dir().join(".cc-switch")))')
+                device_store = 'Self::at(crate::config::get_default_app_config_dir())'
+                if text.count(device_store) != 1:
+                    raise RuntimeError("Expected one upstream device state directory anchor")
+                text = text.replace(device_store, 'Self::at(crate::platform::document_state_directory().unwrap_or_else(crate::config::get_default_app_config_dir))', 1)
                 text = text.replace("pub fn read_current(path: &Path) -> Result<Option<Vec<u8>>, LiveWriteError> {", "pub fn read_current(path: &Path) -> Result<Option<Vec<u8>>, LiveWriteError> {\n    if let Some(result) = crate::platform::read_document(path) {\n        return result.map_err(|source| LiveWriteError::Io { path: path.to_path_buf(), source });\n    }")
                 substitutions.append("Live reads -> SAF while pending and backup files remain native")
             if key == "codex_config.rs":
@@ -299,7 +302,7 @@ pub(crate) fn matches_current(state: &AppState, provider: &Provider) -> Result<b
     };
     let mut patch = planned.config().clone();
     if let Route::Custom { auth, .. } = super::codex_direct::project_for_matching(provider)?.route {
-        if let crate::live::project::codex::RouteWrite::Custom(table) = &mut patch.route {
+        if let crate::live::project::codex::RouteWrite::Custom(table) | crate::live::project::codex::RouteWrite::Own { table, .. } = &mut patch.route {
             if matches!(auth, crate::live::project::codex::RouteAuth::Bearer | crate::live::project::codex::RouteAuth::EnvKey) {
                 table.insert("requires_openai_auth", toml_edit::value(crate::live::project::codex::requires_openai_auth(auth, login)));
             }

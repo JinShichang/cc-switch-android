@@ -10,15 +10,14 @@ PROJECT = Path(__file__).resolve().parents[1]
 UPSTREAM = PROJECT.parent / 'references/cc-switch'
 SOURCE, DEST = UPSTREAM / 'src', PROJECT / 'src/vendor'
 OLD_BASE = 'aaf6ee963927ea0173e53ac00c1919840948ab22'
-PINNED_VERSION = '4.0.49'
-PINNED_COMMIT = 'def5f2a05fc67410371060d0b4c61f3fa4894f72'
+PINNED_VERSION = '4.0.55'
+PINNED_COMMIT = '82082b4c32a037206b04cfa071ebbde67ec785dd'
 CONFLICTS = []
 ANDROID_MODULES = {'hooks/useSettings.ts', 'lib/api/index.ts', 'lib/query/index.ts',
                    'lib/updater.ts', 'lib/windowActivity.ts', 'native.ts', 'logTransport.ts'}
 MOBILE_PATCHES = {'components/BrandIcons.tsx', 'components/JsonEditor.tsx',
     'components/providers/forms/CodexFormFields.tsx', 'components/ui/dropdown-menu.tsx',
-    'components/ui/popover.tsx', 'components/usage/ModelStatsTable.tsx',
-    'components/usage/ProviderStatsTable.tsx', 'components/usage/statsColumns.tsx',
+    'components/ui/popover.tsx',
     'components/usage/UsageDashboard.tsx',
     'components/usage/UsageHero.tsx',
     'hooks/useUsageAutoRefresh.ts', 'icons/extracted/index.ts',
@@ -174,6 +173,9 @@ def main():
     presentation = (SOURCE / 'components/providers/presentation.ts').read_text(encoding='utf-8')
     queue = presentation[presentation.index('export function queueMoveSortUpdates('):presentation.index('export interface SwitchModeInput')]
     (DEST / 'utils/queueSort.ts').write_text('import type { Provider } from "../types";\n\n' + queue, encoding='utf-8')
+    for language in ('en','de','ja','ko','ru','tr','zh-TW'):
+        source = SOURCE / f'i18n/locales/{language}.json'
+        (PROJECT / 'src/i18n' / source.name).write_bytes(source.read_bytes())
     locale = PROJECT / 'src/i18n/zh.json'
     current = json.loads(locale.read_text(encoding='utf-8'))
     def merge(target, source):

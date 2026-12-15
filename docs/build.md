@@ -1,6 +1,6 @@
 # 构建
 
-Android 11+ / ARM64 独立 APK。界面为上游 React，核心为 CC Switch 4.0.49 原生 Rust；不需要 PRoot。版本与完整提交锁定在 native/upstream-manifest.json，许可证为 MIT。
+Android 11+ / ARM64 独立 APK。界面为上游 React，核心为 CC Switch 4.0.55 原生 Rust；不需要 PRoot。版本与完整提交锁定在 native/upstream-manifest.json，许可证为 MIT。
 
 测试和面向用户发布均使用 debug APK，保留 `android:debuggable=true`，用于通过已授权的 ADB / `run-as` 排查问题和备份私有目录。Android release 变体已禁用。此约定不影响 Rust 核心的 `cargo build --release` 或 Web 生产构建；功能、首次安装、覆盖升级、签名及资源完整性仍需验收。
 

@@ -1,3 +1,4 @@
+import { mt } from "./i18n";
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
@@ -23,9 +24,9 @@ class Boundary extends React.Component<
   render() {
     return this.state.failed ? (
       <main className="startup-error">
-        <h1>界面暂时无法显示</h1>
-        <p>请关闭后重新打开 CC Switch。本地方案不会被重置。</p>
-        <button onClick={() => location.reload()}>重新加载</button>
+        <h1>{mt("界面暂时无法显示")}</h1>
+        <p>{mt("请关闭后重新打开 CC Switch。本地方案不会被重置。")}</p>
+        <button onClick={() => location.reload()}>{mt("重新加载")}</button>
       </main>
     ) : (
       this.props.children

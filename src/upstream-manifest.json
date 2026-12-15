@@ -1,6 +1,6 @@
 {
-  "version": "4.0.49",
-  "commit": "def5f2a05fc67410371060d0b4c61f3fa4894f72",
+  "version": "4.0.55",
+  "commit": "82082b4c32a037206b04cfa071ebbde67ec785dd",
   "license": "MIT",
   "androidModules": [
     "hooks/useSettings.ts",
@@ -17,11 +17,8 @@
     "components/providers/forms/CodexFormFields.tsx",
     "components/ui/dropdown-menu.tsx",
     "components/ui/popover.tsx",
-    "components/usage/ModelStatsTable.tsx",
-    "components/usage/ProviderStatsTable.tsx",
     "components/usage/UsageDashboard.tsx",
     "components/usage/UsageHero.tsx",
-    "components/usage/statsColumns.tsx",
     "hooks/useUsageAutoRefresh.ts",
     "icons/extracted/index.ts",
     "icons/extracted/metadata.ts",
@@ -66,11 +63,15 @@
     },
     {
       "path": "components/SubscriptionQuotaFooter.tsx",
-      "sha256": "2ebaf4a7ab0c276c322397d172d15b1d2fd85941099a218fb72cffdd00b06c9e"
+      "sha256": "c353b34ce9c4aa3fd88bc4992dc4aac20af3b3593af9a06d60cc984d6570f80a"
+    },
+    {
+      "path": "components/apps/useToolManagement.ts",
+      "sha256": "684a7edb32b709e97c0684d4b23a175c778591f02712b5c9628cf5e4574048ed"
     },
     {
       "path": "components/common/FullScreenPanel.tsx",
-      "sha256": "570bf73c70d83b4b1c54c58c1c17797eb6ba876eea7048cfadbe2d9adcef3479"
+      "sha256": "61f66cbda19faa5ab27f1f408cad5ccab28d59340337249d426d93575de7d471"
     },
     {
       "path": "components/mcp/formBits.tsx",
@@ -98,7 +99,7 @@
     },
     {
       "path": "components/providers/forms/CodexFormFields.tsx",
-      "sha256": "1ad05449d592a814f69318c375d6fc44b9646916282b515529a0864893c3c883"
+      "sha256": "1c277b3290263ca8d49a84103fb4950873bc3454a222b8446a2237ef941b1213"
     },
     {
       "path": "components/providers/forms/CodexOAuthSection.tsx",
@@ -106,7 +107,7 @@
     },
     {
       "path": "components/providers/forms/CopilotAuthSection.tsx",
-      "sha256": "f49f116ab2753dde68a1f8db83b1b118d2baad4a063bbf179ed1c944e3f6f1f2"
+      "sha256": "5b76816a4460abf63605a433803b73dc074714a8288097b1bc576da958e9f72e"
     },
     {
       "path": "components/providers/forms/CustomUserAgentField.tsx",
@@ -114,7 +115,7 @@
     },
     {
       "path": "components/providers/forms/EndpointSpeedTest.tsx",
-      "sha256": "bd12775a58237e3cad65841f46d4b619da760405490cfdb620e1d55a9cf5dd7f"
+      "sha256": "1864504d24855e864bb597d1f9e077373beba874b4389c2c415dd2f6800a428d"
     },
     {
       "path": "components/providers/forms/FetchedModelPicker.tsx",
@@ -122,7 +123,7 @@
     },
     {
       "path": "components/providers/forms/InactiveFieldsPanel.tsx",
-      "sha256": "a10579bee186c84f0b5f76ffd16becf9ffffda74201fb198129b4006a1501fab"
+      "sha256": "a9d0a841d2f536f410233971eb1469340cfcd2d7e085442b06feab73f44c9789"
     },
     {
       "path": "components/providers/forms/LocalProxyRequestOverridesField.tsx",
@@ -133,8 +134,12 @@
       "sha256": "3048cb73f64c179d0e0069baf6a273d1c0e84fb4487e558e871a96f8452dd3d2"
     },
     {
+      "path": "components/providers/forms/UpstreamStreamModeField.tsx",
+      "sha256": "c5a9ca7c43e0a1ae569b75a46e4ffefa7834022c8975a3fffb3a34c44dced062"
+    },
+    {
       "path": "components/providers/forms/XaiOAuthSection.tsx",
-      "sha256": "4481847447b53f182148745e6a816d60e9994ff52487df3052e69a7e0da8a3fb"
+      "sha256": "e115a73b57604a1c7acbcfaab4f3f03037aa3f88f5e7ade821419b4d3350d4f2"
     },
     {
       "path": "components/providers/forms/helpers/codexChatReasoning.ts",
@@ -142,7 +147,7 @@
     },
     {
       "path": "components/providers/forms/hooks/useCodexConfigState.ts",
-      "sha256": "98c5a6cd0b86e6df7c3613dc7c1ea4bb273e845833535958d9a2a6dd7c040f50"
+      "sha256": "a4ab8416b6dfcdcf032e136bbdd797bbd216f84f1aad8f3eca04a9b54ec6a671"
     },
     {
       "path": "components/providers/forms/hooks/useCodexOauth.ts",
@@ -158,7 +163,7 @@
     },
     {
       "path": "components/providers/forms/hooks/useManagedAuth.ts",
-      "sha256": "a1b44b6561e6d5b2d940fc5b3265df1553619af02511857b96a0e82c07247e37"
+      "sha256": "f179e28532835d8641eccf6890124f9c9af2b54ba1d59459a9cb9c721c3494b6"
     },
     {
       "path": "components/providers/forms/hooks/useModelState.ts",
@@ -170,11 +175,15 @@
     },
     {
       "path": "components/providers/forms/modelMetadataFill.ts",
-      "sha256": "bb2618b732711255c1684d4640439da9e23a3a88ae79240d75be899822ee0156"
+      "sha256": "98d351f1c99e47d21bfa50ae91ea88afddd1ac13a417b29f139cf3c334762472"
+    },
+    {
+      "path": "components/providers/forms/presetStep.tsx",
+      "sha256": "2742ffbdf1f7ebecf09dc82bc7b8d36894e59eea66e9836f056a93256d35ecee"
     },
     {
       "path": "components/providers/forms/shared/ApiKeySection.tsx",
-      "sha256": "3b104df26d41f29480c72b30736e845f1b9899fec20b22af751fa0ca78602a5d"
+      "sha256": "0a8588c97d9e629ef5c1da88a05c67d7dbb323b8e220485c34addb691706e8fc"
     },
     {
       "path": "components/providers/forms/shared/DirectModeFormatWarning.tsx",
@@ -205,12 +214,16 @@
       "sha256": "7f9dd4d0ce59ade64ff907167cd4dd53639a7d5a3c0040ae1a151200bff5c845"
     },
     {
+      "path": "components/providers/forms/shared/OfficialAccountManaged.tsx",
+      "sha256": "6edeb6a1103a843dd1e64ed9bd520e156044d9666beb6aab5e80c099e78dd698"
+    },
+    {
       "path": "components/providers/forms/shared/ReasoningLevelsPicker.tsx",
-      "sha256": "c1179b876057fbcd44e09821f696e9ca0ab06e2b0639182d200efdbab6a94f1d"
+      "sha256": "5141ef3ac92ceda2d189b6c0537207dff98629efb115466d7991d24d26330b54"
     },
     {
       "path": "components/providers/forms/shared/index.ts",
-      "sha256": "2891d38d064b52578aeb69ee192b8b7cfa542c4cbce4895965bf39612aef9383"
+      "sha256": "5d12d2a57b425487d3da180595c361f20177afbec64856dcb2c09a046ae77136"
     },
     {
       "path": "components/providers/mode/CodexPauseOfficialLogin.tsx",
@@ -218,7 +231,7 @@
     },
     {
       "path": "components/providers/mode/ModeDialog.tsx",
-      "sha256": "3f3b3d0e6fc2d3a79ce0f3d33a50ccf5950144f7e8c0dd89f766de3389b53b60"
+      "sha256": "6c3c37e6f07d121d7104555140b6892de36d9f20c87bc0bfb0a9b824ef61f6fe"
     },
     {
       "path": "components/providers/mode/ModeTabs.tsx",
@@ -230,23 +243,23 @@
     },
     {
       "path": "components/providers/mode/StackSettingsSheet.tsx",
-      "sha256": "7a970227210284a234b6ef848e2a4a236373f923a39783e6ab8a47d8dff31476"
+      "sha256": "48fe8535adc6b7cefd71071e86d59c399883e783868ad4317cb96561a40b451d"
     },
     {
       "path": "components/providers/mode/StackSubagentFields.tsx",
-      "sha256": "67b05c517927d20af1d31711d8da6d4d0bdd2f2a299dbd6632ed731d2d301258"
+      "sha256": "d344c883fcc706ec66d8e80601a000a32c7c992881ad513d24b0ad2efb3e0f28"
     },
     {
       "path": "components/providers/presentation.ts",
-      "sha256": "317edd8b05e95447c3fc0c2088ab632a05731d890bff1d3f3ad79c979444c461"
+      "sha256": "dc9c2853b351b44e72f4fcacc2e02ac8789989fbb102dcb0be34a8dea415bf9f"
     },
     {
       "path": "components/providers/workbuddyOfficial.ts",
-      "sha256": "7e7391c052b9273f8eabfaab3db512e7e5a3528533c956173c42751c0a274c83"
+      "sha256": "f0b94febe072da342a01dd643b69e1a7b4486c1d636363a8549a711bc16f86d0"
     },
     {
       "path": "components/providers/workbuddyQuota.ts",
-      "sha256": "da63391d494906f2ca9050b287feabea9a33308d354500ca4fabf9cab929eb7e"
+      "sha256": "09e5797df9ba5846409291046c590bca6d2016d00d017adb0e4fc19fc19bad1a"
     },
     {
       "path": "components/proxy/AutoFailoverConfigPanel.tsx",
@@ -254,15 +267,27 @@
     },
     {
       "path": "components/quota/QuotaBreakdown.tsx",
-      "sha256": "e931fc625b8a39f449b10dd36f4c3ed86f65ca5be162a1baf952249ff950fd0b"
+      "sha256": "1d39e6745b75ec8307a867fc4907473ef7e1df512b13d0d32402b6f3dafb5ead"
     },
     {
       "path": "components/quota/QuotaLines.tsx",
-      "sha256": "855a38dd1b56a2491210ae586b9e890aaabc5dd6ecaaf645b2f91dea972f52e4"
+      "sha256": "c8001065a3ff972240eaec4b0c913a4991e130e800f26518243d2f36a298e801"
+    },
+    {
+      "path": "components/quota/QuotaMeter.tsx",
+      "sha256": "8e24353e348f1433ef95d1af9dd6d2c763eb7ea4cdaeae8f347cb6fdc7dc122c"
+    },
+    {
+      "path": "components/quota/QuotaPaceBadge.tsx",
+      "sha256": "1e4e6080a971adfed9e55e2611a33cb8ce66dfa4f426f86fbd55abe943e63218"
+    },
+    {
+      "path": "components/quota/quotaPace.ts",
+      "sha256": "3a5be2dc95a01558675967ac7f3044d65c432181a8c901e014784298922a7e8c"
     },
     {
       "path": "components/quota/quotaRules.ts",
-      "sha256": "a6609d5fece6aca809b6ec8b661a07dbbc95f1649fd3fe480ed7a76fc8f8e0f4"
+      "sha256": "4870bd1a8a4461a956842dc4b94fbc6a975e20c44639fac6377d367649715dbe"
     },
     {
       "path": "components/quota/useQuotaDisplay.ts",
@@ -278,7 +303,7 @@
     },
     {
       "path": "components/sessions/SessionManagerPage.tsx",
-      "sha256": "ea72cceca8a24b44ff4ac5e02036aa95ada1d798998f05f62331ce548b6ee876"
+      "sha256": "c297d2f836f632abba9aceb3282261f518cb440d055a25f704173061bbc5e875"
     },
     {
       "path": "components/sessions/reader/PathChip.tsx",
@@ -326,7 +351,7 @@
     },
     {
       "path": "components/sessions/reader/SessionOutline.tsx",
-      "sha256": "a6318f7132f33862588a568488763aa56d3f316b0e23d72f2013b74901df8c93"
+      "sha256": "b6af04295d20269ba56be8de43954f653b7d433b2fd44f078efa0fb1944fe3f5"
     },
     {
       "path": "components/sessions/reader/SessionQuestion.tsx",
@@ -338,7 +363,7 @@
     },
     {
       "path": "components/sessions/reader/SessionReaderHeader.tsx",
-      "sha256": "1bfa614ddd49441f1edbb5f74b6bca6e69ed1b0857370bc0536ff4ec27cd5dd3"
+      "sha256": "fefd040f2abcd3e64d987a7858cba3b1fdb4786e026d3c767dd30517a915ce7e"
     },
     {
       "path": "components/sessions/reader/SessionStep.tsx",
@@ -370,7 +395,7 @@
     },
     {
       "path": "components/sessions/reader/i18n.ts",
-      "sha256": "bbb5cb49949f65a7528857ee51b3b983171486ee58c2b69764c3ae1b0098903c"
+      "sha256": "070cf0ee252b2680f9642412f10fd8a8174aaed4b44e4c780565b5d33f19c5f4"
     },
     {
       "path": "components/sessions/reader/rowStyles.tsx",
@@ -386,19 +411,19 @@
     },
     {
       "path": "components/sessions/utils.ts",
-      "sha256": "c6ac94c776855c46d9c33c44381b9aae80116396e581ccf6d57b04f7b1dbb8bb"
+      "sha256": "3ac3d03e0e9b16c7decd7eaff7e941b5e7d0734a04ab8a0c83aff0cab6c83b7e"
     },
     {
       "path": "components/settings/SettingsLayout.tsx",
-      "sha256": "7adcb5814e989d740d6a0b749b6c0ea97cc35fb8cca02025a4a9012a7b2fcc3b"
+      "sha256": "df24363a4a88a15d1b2db2a793b256b5cf2cd37b36b6ee4ef60f2030620a42ff"
     },
     {
       "path": "components/settings/auth/AccountQuota.tsx",
-      "sha256": "c9aeac61b90a52d98bfc596f084ee5fe28220dea773113ad610e0fdb765d646a"
+      "sha256": "26d3309f4d1dce7e8fe9b5e1cea24887ce398ce74ce57c866433b2db574b31bc"
     },
     {
       "path": "components/settings/auth/ManagedAccountsGroup.tsx",
-      "sha256": "afb17b0b780828bbdc42c632b7aed108b40bb753d6df282199eb19d72d3a2b5f"
+      "sha256": "5322a4b87885d0236e2928876618e98627416e6dfeb53eef6bbe134709e8215d"
     },
     {
       "path": "components/settings/auth/accountDetails.tsx",
@@ -406,7 +431,7 @@
     },
     {
       "path": "components/shell/AppGlyph.tsx",
-      "sha256": "7bc28e96ad50bef7b616ff059e39ccee75d9ca0f2ba7a4d9f83fa5e5665b0538"
+      "sha256": "94745044980327b4f1e5dca1751eb19c5263d523fe8c52ca9c5b02e27c6d3101"
     },
     {
       "path": "components/shell/AppPageHeader.tsx",
@@ -422,7 +447,7 @@
     },
     {
       "path": "components/ui/button.tsx",
-      "sha256": "3f98a148ecd5a2cb2440cd73c5661829dece1b70ff3b2cb01b1a40ee4b10497a"
+      "sha256": "dc981ca3c9a69a99baf95aaa6eb7dc685c858162a4eb9df6fe5246a912442256"
     },
     {
       "path": "components/ui/checkbox.tsx",
@@ -434,7 +459,7 @@
     },
     {
       "path": "components/ui/command.tsx",
-      "sha256": "af28a05cd9bec5972a66fc253c069975e7d9fe514ae7e72427378d8d1f2e8f8c"
+      "sha256": "49472c1cd816f3ccba2ea2a5415945e72b0eb250e94e646cc13091855ac4c9d4"
     },
     {
       "path": "components/ui/dialog.tsx",
@@ -490,7 +515,7 @@
     },
     {
       "path": "components/ui/select.tsx",
-      "sha256": "a1c5ba0dc0c4e1145ed9c86ecc363c54c02a6003fbcb6b0371fec58c19238c56"
+      "sha256": "7997f66cddbc161e639a4f53c3bfac3fe755f6913529bb084fcfe837d972dfab"
     },
     {
       "path": "components/ui/sheet.tsx",
@@ -502,7 +527,7 @@
     },
     {
       "path": "components/ui/switch.tsx",
-      "sha256": "5630d8350619ae25548b06c39ba11cb34f5d3894e8044d13cc54aa07ee2c98b2"
+      "sha256": "0bca5f2ef2e5b48c691e67841b850c965bca209df3cadffb30e3fbf9ea5980d5"
     },
     {
       "path": "components/ui/textarea.tsx",
@@ -518,15 +543,15 @@
     },
     {
       "path": "components/usage/ModelStatsTable.tsx",
-      "sha256": "4b65b9f440afd62e2a999b47b7865aaec3afadbe6d7df8c15e89268c5b4260da"
+      "sha256": "643d307d767f738d9339a022ec24441b4c253dabc111c4a0ea15d563e488e5f9"
     },
     {
       "path": "components/usage/ModelsDevAutoSyncPanel.tsx",
-      "sha256": "8659aa2f912279ba8c568fb14e840fa6f17b34e97618905f7edebe3d537c8733"
+      "sha256": "22e7446a135c17362f3a8c5e83104d6fd7217df6f38ce1bdb6da05cc47c1066e"
     },
     {
       "path": "components/usage/ModelsDevPickerDialog.tsx",
-      "sha256": "6d6e7fcb669a9b31496ac20e012a5804884d054e582ca1bae1e45081ff3cce54"
+      "sha256": "80aca20d262e900e8da1fc20794be25e19088d04aff58e97673ef9c667edfc66"
     },
     {
       "path": "components/usage/PricingConfigPanel.tsx",
@@ -538,7 +563,7 @@
     },
     {
       "path": "components/usage/ProviderStatsTable.tsx",
-      "sha256": "33e43662fc55d3b841dccc9af2924e4f18caf563ed86f84302fe619660b14bdd"
+      "sha256": "54aa38337795f25a53a94695aa5a5ccf3e52fb505846ff6b332d2f6a4ee74bcb"
     },
     {
       "path": "components/usage/RequestDetailPanel.tsx",
@@ -558,7 +583,7 @@
     },
     {
       "path": "components/usage/UsageDashboard.tsx",
-      "sha256": "d359d726e8fff1cfc4af4be6e99d0f4e96955065fef21937fd936c95c81300c8"
+      "sha256": "20b7098a2089a573c9c2008b12fe473b490d1b02c47b37ae4ddaa561fd739e6a"
     },
     {
       "path": "components/usage/UsageDateRangePicker.tsx",
@@ -566,7 +591,7 @@
     },
     {
       "path": "components/usage/UsageDisplaySection.tsx",
-      "sha256": "ce0650166903c4a73b248bd84bb8d65c2ec0cef682bf6ba0e11f05d6e97644fa"
+      "sha256": "276b0fe7ca4fbe0aeabeaf8276340491ded547f3530ca5ccfcdd1db2360957ff"
     },
     {
       "path": "components/usage/UsageHeatmap.tsx",
@@ -614,7 +639,11 @@
     },
     {
       "path": "components/usage/statsColumns.tsx",
-      "sha256": "f6ea1db195ab846ede78dbea80c67a0cbf51038f7f34445b387a4169943a23c7"
+      "sha256": "0def1a11dba2b15c14211fffe29d3d54d2dcff2036fabfa89645923f5e959bc3"
+    },
+    {
+      "path": "components/usage/statsSort.ts",
+      "sha256": "4db611dce4967d8b7aa970cda0175e4d8976cc7de6fef5f494cd00d0a10e43d3"
     },
     {
       "path": "components/usage/usageTable.ts",
@@ -622,7 +651,7 @@
     },
     {
       "path": "config/appConfig.tsx",
-      "sha256": "0316db8d79436e5b69e2159e96422cd580795f94952a14aa808b6d235fb4c48c"
+      "sha256": "682a1348031ec45843499766065d4a0175a0b724182d0d0ce366c671c1c57a77"
     },
     {
       "path": "config/appSpecs.ts",
@@ -630,7 +659,7 @@
     },
     {
       "path": "config/claudeProviderPresets.ts",
-      "sha256": "0557fa36fb146521bcc1889acf7e747f5882ff02863e91b2075e10bbe2067565"
+      "sha256": "628d7b280f82a71c182aada763bb4ff1218654939dba2a28a8289e3f9e5a6495"
     },
     {
       "path": "config/codebuddyProviderPresets.ts",
@@ -638,7 +667,7 @@
     },
     {
       "path": "config/codexProviderPresets.ts",
-      "sha256": "78856c3584441aa4818e5660fa77cc7275469d3a69c891be2c3fd549a77aced6"
+      "sha256": "2efdecdfdc47362c6f3afce5d2e9d5b3944abafb33aaa73ea6c76a357ab3aaaf"
     },
     {
       "path": "config/constants.ts",
@@ -650,7 +679,7 @@
     },
     {
       "path": "config/hermesProviderPresets.ts",
-      "sha256": "4ba450bfe2e4c081caf9c8c8a8a2ae5766af8b1a52ce36f45120b9974f32681b"
+      "sha256": "fef2308e124ea8dbd5904109ad0b1d9926bb8f59ad783ad3ff0c896836e0b5a7"
     },
     {
       "path": "config/kimiProviderPresets.ts",
@@ -662,19 +691,19 @@
     },
     {
       "path": "config/openclawProviderPresets.ts",
-      "sha256": "fe0d8c41ae82b1c5ba411d4e46ee7b3b46a1ad6d4fa1bcaec628de43632b4b53"
+      "sha256": "627477d3038d20a4c020e8b2359ddf2efeecbd754e766889e3e65322a88aa89b"
     },
     {
       "path": "config/opencodeProviderPresets.ts",
-      "sha256": "52d1924b304d74ab05af3901dd3bd67057a4aa2f6ddcfc8dc43b4fcf4b3db9b2"
+      "sha256": "ce207a012bb3caeadb54b1ba4f05000612a04bffe9067d93b80842b2e91d3129"
     },
     {
       "path": "config/piModelCatalog.ts",
-      "sha256": "2f179e5a72ee9c54e694c39d34d755e8b4fa6f31956310d689eb3162ab7cc33a"
+      "sha256": "dce757bfa6bff62d1bc2b5d3b61b9e29ae7ddc47fd1544b08a8a75184ed95a89"
     },
     {
       "path": "config/piProviderPresets.ts",
-      "sha256": "2af5a10934433be9444e5d8fa526567a7f19322422c2fe6fc5cf653a1684fd55"
+      "sha256": "f0bac4e200158b7d70f3e261ea15436be06a61dfb806891971cfe578846f8ff1"
     },
     {
       "path": "config/piThinkingProfiles.ts",
@@ -682,7 +711,7 @@
     },
     {
       "path": "config/presetFamilies.ts",
-      "sha256": "3d68f273a36a4cf8657390a0de8b632147eac027e693572ad8853cfc97d75715"
+      "sha256": "d8868e5176fe6c72178b11a3d10e7e66bdf9055cda7224a24430413f3c9985ad"
     },
     {
       "path": "config/presetModelMetadata.ts",
@@ -697,12 +726,24 @@
       "sha256": "49d62f3cdcc2c96263ae8fd67e381733be7846dc8cbe16fb22ad0af3ffa7f52a"
     },
     {
+      "path": "config/workbuddy.ts",
+      "sha256": "f578a0e3847f7e0bd448b4a0592482dee860191a9669481795f6c69af8a500a1"
+    },
+    {
+      "path": "config/workbuddyChatPresets.ts",
+      "sha256": "47b15f2bad0537db50434773dfc90209bd3ff7a204c867435781823690e1f260"
+    },
+    {
       "path": "config/workbuddyOfficialMeta.ts",
       "sha256": "a9cfddfbb9a58f8f6eee7c9949e23a906f94032960137a386bb3ff187d56ff47"
     },
     {
       "path": "config/workbuddyProviderPresets.ts",
-      "sha256": "a22d31371bfab099ca279622644715fac346cadf892668e0783aa289ff4cdf2f"
+      "sha256": "3113269b986420bb1d358b81e0b05645cb7f529998a6ab9fd22a056b60beda60"
+    },
+    {
+      "path": "hooks/useAppDisplayOrder.ts",
+      "sha256": "a5631385d89b6af67c6499bbab76a582b6541d602d6422e9cfd6b6a0fcc123aa"
     },
     {
       "path": "hooks/useAutoExchangeRates.ts",
@@ -1274,7 +1315,7 @@
     },
     {
       "path": "lib/api/auth.ts",
-      "sha256": "3865fe9cf4e7429d7e2c9a41c05b564dbd50f3227b1636056278589188273cc4"
+      "sha256": "94d5ea003864a09e3db1c0fac516a3b12e79bec8257a84077709a7627cfcbc6a"
     },
     {
       "path": "lib/api/copilot.ts",
@@ -1302,7 +1343,7 @@
     },
     {
       "path": "lib/api/providers.ts",
-      "sha256": "1f008963b90aa2ddef2784f696fd0de854eb84a85d7a79b569b9e84aa0e5fead"
+      "sha256": "dd93753f0d8d0b1f73ad559233060ed33ea1f24668af76ce36e33042e10e30a5"
     },
     {
       "path": "lib/api/proxy.ts",
@@ -1318,11 +1359,11 @@
     },
     {
       "path": "lib/api/settings.ts",
-      "sha256": "82538f5a969534e339453c5636eb18dc229b61d79d4ca1b78c4c4bffe4a162c6"
+      "sha256": "3d14897a9f40ec2478e632029fd24760c66a9392d55aef8748919133a7a82437"
     },
     {
       "path": "lib/api/subscription.ts",
-      "sha256": "cfe53d48b41f28b6ea298383e7a62edb6b33c091770ced0d07b3943c3d4c08a2"
+      "sha256": "fcbf26ac3ba30eedf3a716b92748a874a111ff0b0676c5551c4139f7aec50bf3"
     },
     {
       "path": "lib/api/types.ts",
@@ -1338,7 +1379,7 @@
     },
     {
       "path": "lib/authBinding.ts",
-      "sha256": "7ce3e14c66a0ce0c7a34fde692980c497d64da7773b2db59ec91335d84b6bab5"
+      "sha256": "bc26d8c4d2ff1bef5686b79bdcc5b9284ed9bae19d1d6b702f698389f20549a9"
     },
     {
       "path": "lib/authLoginLink.ts",
@@ -1359,6 +1400,10 @@
     {
       "path": "lib/inputModality.ts",
       "sha256": "faa3db3de2970991aedc6a704533efbb31ebcdc8d4aafe9380d61dfa2540d618"
+    },
+    {
+      "path": "lib/localCache.ts",
+      "sha256": "7b8d90efffa4af3cfc625a42d9a7c50f57b522ae8fceab3ac216da4c0e5aafac"
     },
     {
       "path": "lib/managedAccountUsage.ts",
@@ -1426,7 +1471,7 @@
     },
     {
       "path": "lib/query/subscription.ts",
-      "sha256": "fd2093025480c941cd685c1158c10277aafe8cdc1b85264d1853617869e70480"
+      "sha256": "6a164f787e9229a201e75d51be3d17ed4a13721c7ed6d427e7f766f1c3b24ab8"
     },
     {
       "path": "lib/query/usage.ts",
@@ -1461,8 +1506,12 @@
       "sha256": "40a92c5f6c93427ab96a64f87b362309e0dc64ee49e1ba345963a3280259a694"
     },
     {
+      "path": "lib/version.ts",
+      "sha256": "7fe472c20c7d97787aa7f368579d2ef676cb06adc88f39130f492a5528fb7193"
+    },
+    {
       "path": "types.ts",
-      "sha256": "685763d15c68d7638266427e5b18464f8671dd53f252c2f7fa304f058d189948"
+      "sha256": "9ad0f7ebab6cfdbec8d18b92781712dbe2ed963149bf7ed85fb5d22f96bf8fcc"
     },
     {
       "path": "types/icon.ts",
@@ -1470,11 +1519,11 @@
     },
     {
       "path": "types/proxy.ts",
-      "sha256": "21dc299750eda17c7fbbbfe34d3ec8ef8cba873c7bd610fffc1527072a649bf2"
+      "sha256": "f0c5b4dd77cfe6368d17167bfccb27802289132e1bf609358c8aadbc363af5c0"
     },
     {
       "path": "types/subscription.ts",
-      "sha256": "9e77ff757242129c21d5269d6910c3049654b06cdde1b996f78fb97083a3319f"
+      "sha256": "5752132f000b55f723c17b2720f2e3e1682b1f0c97c37724ae9aef810c75be29"
     },
     {
       "path": "types/usage.ts",
@@ -1482,7 +1531,7 @@
     },
     {
       "path": "utils/codexConfigUtils.ts",
-      "sha256": "df7b0cb028ebb7b8911d78db6ac3bfae59accd3ecc1257e964d0c1ec6389bbb3"
+      "sha256": "7eb99008ab888e8fcbb7050d12e55adbe06b227dfa6cfa974702f94dc9cd8794"
     },
     {
       "path": "utils/customIcon.ts",
@@ -1490,7 +1539,7 @@
     },
     {
       "path": "utils/domUtils.ts",
-      "sha256": "8550020712d5e249df712a95eec6a5e203ec93f1eff011ac8446df9a3efd5e00"
+      "sha256": "1fd18900d603ea0b599cde2d0c769febfd3e728b629b8bf24a345550e15062ce"
     },
     {
       "path": "utils/errorUtils.ts",
@@ -1502,7 +1551,7 @@
     },
     {
       "path": "utils/providerCapabilities.ts",
-      "sha256": "96ec625ddcd81f0ce234ab46af97290cd891bfb274c73d9ff199cbdc8e5466dc"
+      "sha256": "ddd0346744b701e94533d28e6a81ff097be4ce30b2462ab5660c45423c66e01e"
     },
     {
       "path": "utils/providerConfigUtils.ts",

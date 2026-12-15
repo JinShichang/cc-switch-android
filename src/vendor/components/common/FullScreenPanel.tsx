@@ -6,7 +6,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/vendor/components/ui/button";
 import { HoverTip } from "@/vendor/components/ui/hover-tip";
 import { AppPageHeader } from "@/vendor/components/shell/AppPageHeader";
-import { isTextEditableTarget } from "@/vendor/utils/domUtils";
+import {
+  FULL_SCREEN_PANEL_ATTRIBUTE,
+  isTextEditableTarget,
+} from "@/vendor/utils/domUtils";
 import { useUnsavedChangesTracker } from "@/vendor/lib/unsavedChanges";
 import { cn } from "@/vendor/lib/utils";
 
@@ -152,6 +155,7 @@ export const FullScreenPanel: React.FC<FullScreenPanelProps> = ({
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          {...{ [FULL_SCREEN_PANEL_ATTRIBUTE]: "" }}
           initial={
             disableMotion
               ? false

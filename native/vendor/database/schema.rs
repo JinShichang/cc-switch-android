@@ -1792,12 +1792,12 @@ impl Database {
         ]
         .into_iter()
         .map(|(column, fallback)| {
-            Self::has_column(conn, "proxy_config", column).map(|exists| {
-                if exists {
-                    format!("\"{column}\"")
-                } else {
-                    fallback.into()
-                }
+            Self::has_column(conn, "proxy_config", column).map(|exists| match exists {
+                // 主键不兜底：给空主键补 'claude' 会和真正的 claude 行撞主键。
+                true if column == "app_type" => format!("\"{column}\""),
+                // 旧库里可能有空值（#10558），新表的列都是 NOT NULL，原样拷会让整次迁移回滚、应用起不来。
+                true => format!("COALESCE(\"{column}\", {fallback})"),
+                false => fallback.into(),
             })
         })
         .collect::<Result<Vec<_>, AppError>>()?
@@ -1908,6 +1908,16 @@ impl Database {
             (
                 "claude-fable-5-2",
                 "Claude Fable 5.2",
+                "8",
+                "40",
+                "0.20",
+                "10",
+            ),
+            // Claude Mythos 5.2（2026-11-09 发布，仅限验证机构；与 Fable 5.2 同规格同价）
+            // 来源：https://platform.claude.com/docs/en/about-claude/pricing
+            (
+                "claude-mythos-5-2",
+                "Claude Mythos 5.2",
                 "8",
                 "40",
                 "0.20",
@@ -2115,6 +2125,9 @@ impl Database {
             // https://developers.openai.com/api/docs/models/gpt-6.2-astra
             ("gpt-6.2-sol", "GPT-6.2 Sol", "2", "10", "0.10", "2.50"),
             ("gpt-6.2-astra", "GPT-6.2 Astra", "8", "40", "0.40", "10"),
+            // Standard 短上下文价，缓存写入按 30 分钟计。
+            // https://developers.openai.com/api/docs/models/gpt-6.3-astra
+            ("gpt-6.3-astra", "GPT-6.3 Astra", "8", "40", "0.40", "10"),
             // GPT-6.1 Sol: Standard short-context pricing; cached input is 0.05× input.
             // https://developers.openai.com/api/docs/models/gpt-6.1-sol
             ("gpt-6.1-sol", "GPT-6.1 Sol", "2", "10", "0.10", "2.50"),
@@ -2733,6 +2746,16 @@ impl Database {
                 "0.006",
                 "0",
             ),
+            // DeepSeek Harness 会话日志、DigitalOcean 等上游用带 4 位 MMDD 快照号的
+            // deepseek-v4.1-flash-1017（同一个 V4.1 Flash），理由同上一条
+            (
+                "deepseek-v4.1-flash-1017",
+                "DeepSeek V4.1 Flash",
+                "0.3",
+                "1.2",
+                "0.006",
+                "0",
+            ),
             // 旧视觉实验名，官方定价页明示「仍被接受、由 V4.1-Flash 承接并按 Flash 价计费」。
             // 官方安装脚本 ≤1.2.0 写过这个 id，存量供应商仍在用；前缀兜底匹配不到更短的
             // deepseek-v4-flash，不单列会静默按 0 计费
@@ -2949,6 +2972,16 @@ impl Database {
             // 2026-11-16：https://www.qwencloud.com/models/qwen4-max（新加坡，USD/百万 token）；
             // 无阶梯，思考/非思考同价；缓存写入取默认 5 分钟档（1 小时档 $3）。
             ("qwen4-max", "Qwen4 Max", "1.50", "4.50", "0.075", "1.875"),
+            // 2026-12-11：https://www.qwencloud.com/models/qwen4-35b-a3b（开放权重，2026-12 发布，
+            // 新加坡 USD）；无阶梯，思考/非思考同价；缓存写入取 5 分钟档（1 小时档 $0.12）。
+            (
+                "qwen4-35b-a3b",
+                "Qwen4 35B A3B",
+                "0.06",
+                "0.36",
+                "0.003",
+                "0.075",
+            ),
             ("qwen3.8-max", "Qwen3.8 Max", "2", "6", "0.25", "2.50"),
             // 2026-09-06：阿里国际站价页 0.15/0.47 全区间（0<Token≤1M）平价、无阶梯；
             // 缓存两列官方只注明"非常规比例"未给数字，取 models.dev（与 qwen3.8-max 同口径）

@@ -211,6 +211,15 @@ fn upstream_codex_saf_workflow(){
     assert_eq!(parsed["cwd"].as_str(),Some("/home/codex/workspace"));
     assert_eq!(parsed["projects"]["/home/codex/workspace"]["trust_level"].as_str(),Some("trusted"));
     assert_eq!(call("get_current_matches",json!({}))["A"],"exact");
+    let mut own_route=row("own-route","http://127.0.0.1:1/v1","gpt-5.5",false);
+    let own_config=own_route["settingsConfig"]["config"].as_str().unwrap().replace("custom","my-personal-route");
+    own_route["settingsConfig"]["config"]=json!(own_config);
+    call("saveProvider",json!({"provider":own_route}));
+    call("switch_provider",json!({"id":"own-route"}));
+    let own_live:toml::Value=docs.text("config.toml").unwrap().parse().unwrap();
+    assert_eq!(own_live["model_provider"].as_str(),Some("my-personal-route"));
+    assert_eq!(call("get_current_matches",json!({}))["own-route"],"exact");
+    call("switch_provider",json!({"id":"A"}));
     assert!(docs.text("auth.json").is_none(),"upstream default stashes native login when switching to third party");
     call("switch_provider",json!({"id":"codex-official"}));
     assert_eq!(serde_json::from_str::<Value>(&docs.text("auth.json").unwrap()).unwrap(),serde_json::from_str::<Value>(&login).unwrap());

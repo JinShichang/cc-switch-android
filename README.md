@@ -20,7 +20,7 @@
 
 [**codex-desktop-android**](https://github.com/JinShichang/codex-desktop-android) 的**专属配套工具**，用于在手机上管理、切换 Codex 服务商与配置。
 
-基于 [CC Switch 4.0.49](https://github.com/farion1231/cc-switch/releases/tag/v4.0.49) 的独立 Android APK，复用原版界面与 Rust 配置、认证、切换、路由、聚合和用量逻辑。支持 Android 11+ / ARM64。默认简体中文、100% 缩放，适配触控和用户手动横屏。
+基于 [CC Switch 4.0.55](https://github.com/farion1231/cc-switch/releases/tag/v4.0.55) 的独立 Android APK，复用原版界面与 Rust 配置、认证、切换、路由、聚合和用量逻辑。支持 Android 11+ / ARM64。首次启动跟随系统语言，默认 100% 缩放，适配触控和用户手动横屏。
 
 ## 使用
 
@@ -33,7 +33,11 @@
 
 
 
-「历史推理与ID过滤（解决不同源错误）」位于路由、聚合选项卡下方，两种模式共用开关；直连时暂停过滤。启用时按提示解除后台限制。
+在设置中切换简体中文、繁体中文、英语、日语、韩语、德语、俄语和土耳其语，选择会保存在本机。连接 Codex 后，可在设置里查看目录授权。
+
+直连、路由和聚合页共用桌面版供应商分组和操作规则。官方账号卡片显示可用的订阅额度与重置时间，点击刷新图标重新查询。托管账号按绑定关系查询，Codex 本机登录需要授权目录中可读取的登录凭据。第三方 API Key 不显示官方订阅额度。
+
+「历史推理与ID过滤（解决不同源错误）」仅在路由选项卡下方显示。路由与聚合共用设置，直连时暂停过滤。启用时按提示解除后台限制。
 
 构建方法见 [构建说明](docs/build.md)，对接要求见 [Codex 目录授权说明](docs/codex-provider-contract.md)。
 

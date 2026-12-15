@@ -1,12 +1,14 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { mt } from "./i18n";
 import { useForm } from "react-hook-form";
 import type { Provider, ProviderEditorBase } from "./core/types";
 import { validateProvider } from "./core/codex";
 import { parseConfig } from "./core/tomlPatch";
-import { canonical } from "./core/tomlPatch";
 import { FullScreenPanel } from "./vendor/components/common/FullScreenPanel";
 import { BasicFormFields } from "./vendor/components/providers/forms/BasicFormFields";
 import { CodexFormFields } from "./vendor/components/providers/forms/CodexFormFields";
+import { CodexOAuthSection } from "./vendor/components/providers/forms/CodexOAuthSection";
 import CodexConfigEditor from "./vendor/components/providers/forms/CodexConfigEditor";
 import { useCodexConfigState } from "./vendor/components/providers/forms/hooks/useCodexConfigState";
 import { Form } from "./vendor/components/ui/form";
@@ -46,6 +48,7 @@ export function ProviderEditor({
   busy?: boolean;
   saveError?: string;
 }) {
+  useTranslation();
   const c = useCodexConfigState({ initialData: shownProvider });
   const form = useForm<ProviderFormData>({
     defaultValues: {
@@ -61,18 +64,30 @@ export function ProviderEditor({
     const next = { ...provider.meta };
     delete next.androidLoginPolicy;
     if (!next.custom_endpoints && Array.isArray(next.customEndpoints)) {
-      next.custom_endpoints = Object.fromEntries(next.customEndpoints.map((url: string) => [url, { url, addedAt: Date.now() }]));
+      next.custom_endpoints = Object.fromEntries(
+        next.customEndpoints.map((url: string) => [
+          url,
+          { url, addedAt: Date.now() },
+        ]),
+      );
     }
-    if (next.endpointAutoSelect === undefined && next.autoSelect !== undefined) next.endpointAutoSelect = next.autoSelect;
+    if (next.endpointAutoSelect === undefined && next.autoSelect !== undefined)
+      next.endpointAutoSelect = next.autoSelect;
     delete next.customEndpoints;
     delete next.autoSelect;
     return next;
   });
   const change = (key: string, value: unknown) =>
     setMeta((prev) => ({ ...prev, [key]: value }));
-  const official=provider.category==='official';
-  const bound=meta.authBinding?.source==='managed_account'&&meta.authBinding.authProvider==='codex_oauth'?meta.authBinding.accountId??null:null;
-  const [softIssues, setSoftIssues] = useState<string[]|null>(null),
+  const official = provider.category === "official";
+  const managedCodex = meta.providerType === "codex_oauth";
+  const bound =
+    meta.authBinding?.source === "managed_account" &&
+    meta.authBinding.authProvider === "codex_oauth"
+      ? (meta.authBinding.accountId ?? null)
+      : null;
+  const [accountManagerOpen, setAccountManagerOpen] = useState(false);
+  const [softIssues, setSoftIssues] = useState<string[] | null>(null),
     [error, setError] = useState(""),
     [endpointModal, setEndpointModal] = useState(false);
   const [headers, setHeaders] = useState(
@@ -91,15 +106,26 @@ export function ProviderEditor({
     setError("");
     try {
       if (configError) throw Error(configError);
-      if (!confirmed && !official && meta.providerType !== 'github_copilot' && meta.providerType !== 'xai_oauth') {
-        const issues=[];
-        if (!c.codexBaseUrl.trim()) issues.push('非官方供应商请填写 API 端点');
-        if (!c.codexApiKey.trim()) issues.push('非官方供应商请填写 API Key');
-        if (issues.length) {setSoftIssues(issues);return;}
+      if (
+        !confirmed &&
+        !official &&
+        !managedCodex &&
+        meta.providerType !== "github_copilot" &&
+        meta.providerType !== "xai_oauth"
+      ) {
+        const issues = [];
+        if (!c.codexBaseUrl.trim())
+          issues.push(mt("非官方供应商请填写 API 端点"));
+        if (!c.codexApiKey.trim())
+          issues.push(mt("非官方供应商请填写 API Key"));
+        if (issues.length) {
+          setSoftIssues(issues);
+          return;
+        }
       }
       const auth = JSON.parse(c.codexAuth || "{}");
       if (!auth || Array.isArray(auth) || typeof auth !== "object")
-        throw Error("auth.json 必须是 JSON 对象");
+        throw Error(mt("auth.json 必须是 JSON 对象"));
       const h = parseHeaderOverrideJson(headers),
         b = parseBodyOverrideJson(body);
       if (h.error || b.error) throw Error(h.error || b.error);
@@ -113,7 +139,7 @@ export function ProviderEditor({
             : undefined,
         }));
       if (new Set(models.map((m) => m.model)).size !== models.length)
-        throw Error("模型列表包含重复名称");
+        throw Error(mt("模型列表包含重复名称"));
       if (
         models.some(
           (m) =>
@@ -121,7 +147,7 @@ export function ProviderEditor({
             (!Number.isSafeInteger(m.contextWindow) || m.contextWindow <= 0),
         )
       )
-        throw Error("上下文窗口必须是正整数");
+        throw Error(mt("上下文窗口必须是正整数"));
       await onSave(
         validateProvider({
           ...provider,
@@ -148,21 +174,21 @@ export function ProviderEditor({
   return (
     <FullScreenPanel
       isOpen
-      title={provider.name ? "编辑供应商" : "添加供应商"}
+      title={provider.name ? mt("编辑供应商") : mt("添加供应商")}
       subtitle={
         provider.category === "official"
-          ? "Codex · 官方配置"
-          : "Codex · 自定义配置"
+          ? mt("Codex · 官方配置")
+          : mt("Codex · 自定义配置")
       }
       onClose={onClose}
       contentClassName="mobile-provider space-y-6 p-4"
       footer={
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose} disabled={busy}>
-            取消
+            {mt("取消")}
           </Button>
           <Button onClick={() => void save()} disabled={busy}>
-            保存
+            {mt("保存")}
           </Button>
         </div>
       }
@@ -181,19 +207,60 @@ export function ProviderEditor({
           className="space-y-6"
         >
           <BasicFormFields form={form} />
+          {(official || managedCodex) && (
+            <>
+              <CodexOAuthSection
+                mode="select"
+                selectedAccountId={bound}
+                onAccountSelect={(accountId) =>
+                  change(
+                    "authBinding",
+                    accountId
+                      ? {
+                          source: "managed_account",
+                          authProvider: "codex_oauth",
+                          accountId,
+                        }
+                      : { source: "provider_config" },
+                  )
+                }
+                onManageAccounts={() => setAccountManagerOpen(true)}
+                selectionLabel={mt("登录方式")}
+                noneOptionLabel={
+                  managedCodex
+                    ? mt("使用默认 ChatGPT 账号")
+                    : mt("使用 Codex 中的登录")
+                }
+                noneOptionDescription={
+                  managedCodex
+                    ? undefined
+                    : mt("沿用 Codex 已有登录；目录权限不能读取宿主钥匙串。")
+                }
+                allowUnboundSelection
+                allowUnboundSelectionWithoutStatus
+              />
+              {accountManagerOpen && (
+                <div className="space-y-3 rounded-lg border border-border p-3">
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setAccountManagerOpen(false)}
+                    >
+                      {mt("收起账号管理")}
+                    </Button>
+                  </div>
+                  <CodexOAuthSection mode="manage" />
+                </div>
+              )}
+            </>
+          )}
           <CodexFormFields
             appId="codex"
             variant="classic"
-            category={provider.category}
+            category={official || managedCodex ? "official" : provider.category}
             providerId={provider.id}
-            isCodexOauthPreset={official}
-            selectedCodexAccountId={bound}
-            onCodexAccountSelect={accountId=>change('authBinding',accountId?{source:'managed_account',authProvider:'codex_oauth',accountId}:{source:'provider_config'})}
-            codexOauthSelectionLabel="登录方式"
-            codexOauthNoneOptionLabel="使用 Codex 中的登录"
-            codexOauthNoneOptionDescription="沿用 Codex 已有登录；目录权限不能读取宿主钥匙串。"
-            codexOauthAllowUnboundSelection
-            codexOauthAllowUnboundSelectionWithoutStatus
             codexApiKey={c.codexApiKey}
             onApiKeyChange={c.handleCodexApiKeyChange}
             shouldShowApiKeyLink={false}
@@ -205,10 +272,25 @@ export function ProviderEditor({
             onFullUrlChange={(v) => change("isFullUrl", v)}
             isEndpointModalOpen={endpointModal}
             onEndpointModalToggle={setEndpointModal}
-            onCustomEndpointsChange={(urls) => change("custom_endpoints", Object.fromEntries(urls.map(url => [url, meta.custom_endpoints?.[url] ?? { url, addedAt: Date.now() }]))) }
+            onCustomEndpointsChange={(urls) =>
+              change(
+                "custom_endpoints",
+                Object.fromEntries(
+                  urls.map((url) => [
+                    url,
+                    meta.custom_endpoints?.[url] ?? {
+                      url,
+                      addedAt: Date.now(),
+                    },
+                  ]),
+                ),
+              )
+            }
             autoSelect={meta.endpointAutoSelect ?? false}
             onAutoSelectChange={(v) => change("endpointAutoSelect", v)}
-            speedTestEndpoints={Object.values(meta.custom_endpoints ?? {}) as {url: string}[]}
+            speedTestEndpoints={
+              Object.values(meta.custom_endpoints ?? {}) as { url: string }[]
+            }
             codexModel={c.codexModel}
             onModelChange={c.handleCodexModelChange}
             subagentModel={c.codexSubagentModel}
@@ -267,10 +349,24 @@ export function ProviderEditor({
           )}
         </form>
       </Form>
-      <ConfirmDialog isOpen={!!softIssues?.length} variant="info" title="配置存在以下问题"
-        message={(softIssues??[]).map(issue=>`• ${issue}`).join('\n')+'\n\n仍要保存吗？保存后切换此供应商时可能失败，可以之后再补全。'}
-        confirmText="仍要保存" cancelText="取消" pending={busy}
-        onConfirm={()=>{setSoftIssues(null);void save(true);}} onCancel={()=>setSoftIssues(null)}/>
+      <ConfirmDialog
+        isOpen={!!softIssues?.length}
+        variant="info"
+        title={mt("配置存在以下问题")}
+        message={
+          (softIssues ?? []).map((issue) => `• ${issue}`).join("\n") +
+          "\n\n" +
+          mt("仍要保存吗？保存后切换此供应商时可能失败，可以之后再补全。")
+        }
+        confirmText={mt("仍要保存")}
+        cancelText={mt("取消")}
+        pending={busy}
+        onConfirm={() => {
+          setSoftIssues(null);
+          void save(true);
+        }}
+        onCancel={() => setSoftIssues(null)}
+      />
     </FullScreenPanel>
   );
 }

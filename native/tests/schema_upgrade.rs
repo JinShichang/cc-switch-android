@@ -31,7 +31,7 @@ fn rows(conn: &Connection, query: &str) -> Vec<Vec<Value>> {
 fn schema_27_to_31_preserves_codex_data() {
     if let Some(home) = std::env::var_os("CCSWITCH_SCHEMA_UPGRADE_CHILD_HOME") {
         let bootstrap = api::initialize(home.into(), Arc::new(NoDocuments), serde_json::Value::Null).unwrap();
-        assert_eq!(bootstrap["backendVersion"], "4.0.49");
+        assert_eq!(bootstrap["backendVersion"], "4.0.55");
         return;
     }
     let temp = tempfile::tempdir().unwrap();

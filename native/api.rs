@@ -497,7 +497,18 @@ pub fn call(command: &str, args: Value) -> Result<Value, String> {
             crate::platform::async_runtime::block_on(async{
                 let id=optional(&args,"accountId").map(String::from).or(manager.default_account_id().await);
                 let Some(id)=id else{return if command=="get_codex_oauth_quota"{encoded(crate::services::subscription::SubscriptionQuota::not_found("codex_oauth"))}else{Err("没有可用的 ChatGPT 账号".into())};};
-                let token=manager.get_valid_token_for_account(&id).await.map_err(|e|e.to_string())?;
+                let token=match manager.get_valid_token_for_account(&id).await {
+                    Ok(token)=>token,
+                    Err(error)=>{
+                        use crate::proxy::providers::codex_oauth_auth::CodexOAuthError;
+                        if command=="get_codex_oauth_models" || matches!(error,CodexOAuthError::NetworkError(_)|CodexOAuthError::TokenFetchFailed(_)|CodexOAuthError::IoError(_)) {
+                            return Err(format!("Codex OAuth token unavailable: {error}"));
+                        }
+                        let quota=crate::services::subscription::SubscriptionQuota::error("codex_oauth",crate::services::subscription::CredentialStatus::Expired,"登录已失效，请重新登录".into());
+                        state.usage_cache.put_codex_oauth(id,quota.clone());
+                        return encoded(quota);
+                    }
+                };
                 let workspace=manager.chatgpt_account_id_for_account(&id).await.map_err(|e|e.to_string())?;
                 if command=="get_codex_oauth_models"{encoded(crate::services::codex_oauth_models::fetch_models_with_token(&token,&workspace).await?)}
                 else{let quota=crate::services::subscription::query_codex_quota(&token,Some(&workspace),"codex_oauth","登录已失效，请重新登录").await?;state.usage_cache.put_codex_oauth(id,quota.clone());encoded(quota)}

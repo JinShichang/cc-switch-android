@@ -1,6 +1,6 @@
 CC Switch Android — third-party notices
 
-Upstream CC Switch 4.0.49, commit def5f2a05fc67410371060d0b4c61f3fa4894f72.
+Upstream CC Switch 4.0.55, commit 82082b4c32a037206b04cfa071ebbde67ec785dd.
 Copied/adapted: complete Codex custom form components, model catalog templates, session manager and transcript reader, usage dashboard/charts/tables/pricing, Sidebar, AppPageHeader, UI controls, PromptListItem, Chinese locale, stylesheet, icons, Codex template and text normalization. The APK runs the vendored upstream Rust provider, login, editor, write/recovery, mode, proxy, session and usage engines through Android platform adapters.
 
 MIT License
@@ -4898,7 +4898,7 @@ History filter behavior references the user-provided agentrouter/ccswitch-codex-
 ========================================================================
 
 CC Switch Android native dependency licenses
-Upstream CC Switch 4.0.49 (MIT, Jason Young), commit def5f2a05fc67410371060d0b4c61f3fa4894f72.
+Upstream CC Switch 4.0.55 (MIT, Jason Young), commit 82082b4c32a037206b04cfa071ebbde67ec785dd.
 
 MIT License
 

@@ -123,10 +123,11 @@ pub fn view(
     let row_key = settings_config
         .get("auth")
         .and_then(crate::codex_config::extract_codex_auth_api_key);
+    let route_id = selected_route(&doc).unwrap_or(ROUTE_ID).to_string();
     if let Some(route) = doc
         .get_mut("model_providers")
         .and_then(Item::as_table_like_mut)
-        .and_then(|providers| providers.get_mut(ROUTE_ID))
+        .and_then(|providers| providers.get_mut(&route_id))
         .and_then(Item::as_table_like_mut)
     {
         let injected = route
@@ -460,7 +461,7 @@ fn store_into_row(
         .get("auth")
         .and_then(crate::codex_config::extract_codex_auth_api_key);
     match &projection.route {
-        Route::Custom { table, .. } => {
+        Route::Custom { id, table, .. } => {
             let mut table = table.clone();
             let token = table
                 .get("experimental_bearer_token")
@@ -469,10 +470,10 @@ fn store_into_row(
             if token.is_some() && token == key {
                 table.remove("experimental_bearer_token");
             }
-            doc["model_provider"] = toml_edit::value(ROUTE_ID);
+            doc["model_provider"] = toml_edit::value(id.as_str());
             insert_at(
                 &mut doc,
-                &["model_providers".to_string(), ROUTE_ID.to_string()],
+                &["model_providers".to_string(), id.clone()],
                 Item::Table(table),
             );
         }
@@ -698,7 +699,7 @@ pub(crate) fn matches_current(state: &AppState, provider: &Provider) -> Result<b
     };
     let mut patch = planned.config().clone();
     if let Route::Custom { auth, .. } = super::codex_direct::project_for_matching(provider)?.route {
-        if let crate::live::project::codex::RouteWrite::Custom(table) = &mut patch.route {
+        if let crate::live::project::codex::RouteWrite::Custom(table) | crate::live::project::codex::RouteWrite::Own { table, .. } = &mut patch.route {
             if matches!(auth, crate::live::project::codex::RouteAuth::Bearer | crate::live::project::codex::RouteAuth::EnvKey) {
                 table.insert("requires_openai_auth", toml_edit::value(crate::live::project::codex::requires_openai_auth(auth, login)));
             }

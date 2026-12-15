@@ -1,21 +1,21 @@
 {
-  "version": "4.0.49",
-  "commit": "def5f2a05fc67410371060d0b4c61f3fa4894f72",
+  "version": "4.0.55",
+  "commit": "82082b4c32a037206b04cfa071ebbde67ec785dd",
   "license": "MIT",
   "files": [
     {
       "path": "agy_config.rs",
-      "sha256": "8e330ec3544571205b07d058ba95535776fdcfc67f1e0af986fdf8662972fb88",
+      "sha256": "4f9625bd0a5bd842327e08b13354fb4ebaaf3c60b60ec586b163604f843f390d",
       "substitutions": []
     },
     {
       "path": "app_config.rs",
-      "sha256": "4d6b5a6cc8ab4ca65256bf1776db222acca9a300903c198897a3fcd947904789",
+      "sha256": "96b5912043a0397621877d0061516f6e87fbfc3195b6d5e119aa3f35f249dc6a",
       "substitutions": []
     },
     {
       "path": "claude_desktop_config.rs",
-      "sha256": "0ba34b031b2e8d9a46fadf40f5b715c91f74b909dabdaff79c4e01a414dabaa8",
+      "sha256": "66a0874baa18b86ee885d0149e23f61466d530039715c4e25eaef25dda1a0ae6",
       "substitutions": [
         "Compile shared directory parsing constants/helpers on Android; no desktop client exposed"
       ]
@@ -37,7 +37,7 @@
     },
     {
       "path": "codex_config.rs",
-      "sha256": "7c77bd729a3d1ff00fb408e88982c9fcd22cb9ab642238260f8ca541127dcbb6",
+      "sha256": "aa4a0f7fb226d21045a7b2b7fdfdfbe4266dbc0c86c1e1b7ed041c8dfd3401d9",
       "substitutions": [
         "Read legacy Android guest-absolute catalog pointers; never generate them",
         "Codex configuration read -> SAF",
@@ -46,7 +46,7 @@
     },
     {
       "path": "codex_config/tests.rs",
-      "sha256": "76ca0da7d1d160a4fa7a3cfe9009ef8be1cd451b8758ac74b37f97bade8b10f5",
+      "sha256": "6570a56f67fe6a967b7892557a50f35273045be50103349ae6aba5e873451baf",
       "substitutions": []
     },
     {
@@ -56,7 +56,7 @@
     },
     {
       "path": "codex_history_migration.rs",
-      "sha256": "ea947ef60b7edd3a9413da7394161856ef38c597bf077763a93a87c6993f3fd8",
+      "sha256": "016c0c47b9c58b7e2ecbd7e4af89f6823756d0698906574b7a4a1ad647e3a1fd",
       "substitutions": []
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       "path": "config.rs",
-      "sha256": "9234edffa3969ac655d00479ae9a0119e477feff20f16b21ebdd9d854ad4b08a",
+      "sha256": "a4640c8e7c3658eb719a28957c3d79e9e713689ffbbc57746596e5ff0343a344",
       "substitutions": [
         "Live document I/O -> SAF; native staged files -> private Android staging directory"
       ]
@@ -100,7 +100,7 @@
     },
     {
       "path": "database/backup.rs",
-      "sha256": "dd048e9005f2aee5b5636934d314ebfea7be2d3a0ddadc11f77896596d0881ed",
+      "sha256": "4f480a3a0ede25059611272fcb67e11cdb5f153b457268c948a19b3aeef5fbec",
       "substitutions": []
     },
     {
@@ -110,7 +110,7 @@
     },
     {
       "path": "database/mod.rs",
-      "sha256": "87f1f9c60b452636d04aafcfb24847e239697c24f720185c3c4c4e8d42f3d7fe",
+      "sha256": "aacc75489eda9c65ec463e53e876964d7d05c406f188939d668fa9a995601dad",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport",
         "WebDAV/S3 notification block -> one Android database event per SQLite update"
@@ -118,17 +118,17 @@
     },
     {
       "path": "database/read_cache.rs",
-      "sha256": "9e24027ad5cfd9efd8b63087550cc8c48fd8a242c9dd3ba3dc5e20d7c2096e20",
+      "sha256": "c472f885c23c38f1b9838f2f5b309ec4611fedef7f2e419116d1ab6240cc8926",
       "substitutions": []
     },
     {
       "path": "database/schema.rs",
-      "sha256": "b6ed22547fc31de1e97cffd4c720d09b69f1111f085a24ec8b1fd7b9f131d370",
+      "sha256": "cfedeab48ece91fdd547662e4da8f70302d43f5de2b932f8edac2b9916ee5ce1",
       "substitutions": []
     },
     {
       "path": "database/tests.rs",
-      "sha256": "f8b17b73e14b5ff3a944f66ebd1272c4547cf92ebd5b55717bc6469bc7d4b009",
+      "sha256": "6160d3e5d9fd6d78b8b54984c3efd8a532ab9e3ede297a3bfe2411c070e75415",
       "substitutions": []
     },
     {
@@ -168,12 +168,12 @@
     },
     {
       "path": "database/dao/providers.rs",
-      "sha256": "6f8676bf3bd6ddb2a66804aabbe75051193bf2f6733e868b4bf0bbb7b90a2e30",
+      "sha256": "3584dcbc93c04a8e1a7ea1ae2197898f80e9096d544780cc3da1f1a99aba3d7a",
       "substitutions": []
     },
     {
       "path": "database/dao/providers_seed.rs",
-      "sha256": "11f96ca7ffcf2ad7c571510541b0ccc96b9c38b9449848695f292d88321ea253",
+      "sha256": "ae4fbcb982af7c8743e9278ece30a52b33d1aa53266d1d7a3140b981c8023a40",
       "substitutions": []
     },
     {
@@ -233,12 +233,12 @@
     },
     {
       "path": "deeplink/mod.rs",
-      "sha256": "f5ecfe3696206ed48f469e75487fb6442d0710b7ce5a3576dc991a50100078ca",
+      "sha256": "dbf4a5b439f969f2ec52a15edcc60249434377ebaeff1873ffdfc55099be9472",
       "substitutions": []
     },
     {
       "path": "deeplink/parser.rs",
-      "sha256": "d55018b49721cc0a65d3b214245e40f006b3f1663c5b35c5dd58e0380c6f780a",
+      "sha256": "66f45a5df7abf6b6e37aef17cbe4fc5e9862218b113c4460bb833af0825f9925",
       "substitutions": []
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "path": "deeplink/provider.rs",
-      "sha256": "08aee4bfa0bbb927a3cf888714751866bd5997f3f05ebea017c5f9a51cc5b225",
+      "sha256": "e567f5d56ddc067a70a78344b67c1e1dc85d1b22bb94c11ba4978d964795e88e",
       "substitutions": []
     },
     {
@@ -258,7 +258,7 @@
     },
     {
       "path": "deeplink/tests.rs",
-      "sha256": "b8f59d8ed807593371dd39e3333d744df6629d141f95cee0b4867ceca9dee712",
+      "sha256": "675e94b02107e2fd3cc8609ccde578ba4cfe19a6fcc54d4e9b6a23d9898544e7",
       "substitutions": []
     },
     {
@@ -320,7 +320,7 @@
     },
     {
       "path": "live/engine.rs",
-      "sha256": "9b2eff3ef716b918a72f65e7b2ea957b2d64d3415d61aec3974bf7a56f909952",
+      "sha256": "7d5b7684b00cd91857589642113412c44cdf56e1ec73d9992fa925859b8193a2",
       "substitutions": [
         "Live reads -> SAF while pending and backup files remain native"
       ]
@@ -362,7 +362,7 @@
     },
     {
       "path": "live/project/agy.rs",
-      "sha256": "f38d3389d67fe6ba029362cf4bf127ff99b65e745eb91471bd61a47b1bacacdf",
+      "sha256": "9ad1d7564967e6a15d9e9c6bb21c2622fea1c355142ab5592e4bbd7f8ebfb46b",
       "substitutions": []
     },
     {
@@ -372,7 +372,7 @@
     },
     {
       "path": "live/project/codex.rs",
-      "sha256": "76b91f1b54cc19ee5d0adbb622eb3f163b5da54d408b3239ce71e3f5f75bd71d",
+      "sha256": "433c052aef81c9f64f6968617863cc62de82446aef7bd9db8e8dd92e2c2022a2",
       "substitutions": [
         "SAF catalog pointer -> same-directory filename, independent of runtime absolute paths"
       ]
@@ -394,12 +394,12 @@
     },
     {
       "path": "mcode_config.rs",
-      "sha256": "7f52dbf1b6bf23ec5be3d209ae6e23dca28054dbb3f403d02db5c7c5508c2c9d",
+      "sha256": "56a2b26ef9d4bdde42994e65185f1cb0f46dc0fbb434b632939cc93be4f14630",
       "substitutions": []
     },
     {
       "path": "mcp/agy.rs",
-      "sha256": "ae0c17bb77c65d16d59a0f99f83722b2416295773e1149a53bb1cf2d2de2635b",
+      "sha256": "f868800394c97bfa5de0ca5d640634ce36aedf3ed6ecf3dca4e1c1ef5d98f2dd",
       "substitutions": []
     },
     {
@@ -409,24 +409,24 @@
     },
     {
       "path": "mcp/codebuddy.rs",
-      "sha256": "83ed206f4d7a63bb38c6cde52cbef92d618ccef540c4e1289bba493d45b555c1",
+      "sha256": "838e812de9b9fb63990947ad24ebef4d2ce65ab8e0cce8b0b100ee1a40a3fa8f",
       "substitutions": []
     },
     {
       "path": "mcp/codex.rs",
-      "sha256": "c6d79d8940b60251abe014842443cd7dc0e65487c0e010cd5d50fd260d68747b",
+      "sha256": "ff15c2bd1c4bfddcfd84031e5cb6deef385091a4fbabc494056df703c135b004",
       "substitutions": [
         "Original Codex MCP writer uses SAF file transport"
       ]
     },
     {
       "path": "mcp/copilot.rs",
-      "sha256": "4231b395cba539a563191e0a114e27cb194127c5ac63eb964c06618edc2b302f",
+      "sha256": "8c06a068eb697136255572fdca1765acc17d099ed76e4857850872c0df0943ef",
       "substitutions": []
     },
     {
       "path": "mcp/dsh.rs",
-      "sha256": "fa31ce99d2602afa80e6c30a9c8d58fabdaca665eb01905e22bd2eaf10f20489",
+      "sha256": "7c230182786ad104858c45cfcaf3a6b033b21b78a55936265adad51b526e6952",
       "substitutions": []
     },
     {
@@ -446,27 +446,27 @@
     },
     {
       "path": "mcp/json_file.rs",
-      "sha256": "a34ec84a2e03a99023887bdaeb9f4173e0d15c598259fdff0c5822bdbcf4d9fb",
+      "sha256": "ac5245197e03e072182e0fa8462bf144c183b85116cec40f6d56360fdfdaa31d",
       "substitutions": []
     },
     {
       "path": "mcp/kimi.rs",
-      "sha256": "9de071dbcc4d44d72b638580c5db6b5c0f694461c302dbf5c8c73f1a4f745a47",
+      "sha256": "b8b51c88ada1f4f6b2788914af30462e8b1aa95c715d859adc20eced419fee54",
       "substitutions": []
     },
     {
       "path": "mcp/mcode.rs",
-      "sha256": "0d60820851f5e8b37e9765f61eeeb257f00004ba0d51e099e1db5bc49e292e82",
+      "sha256": "4140920416a817286b970bf68614a5afdee0944655d5d7ea7bc1e78ea974cdac",
       "substitutions": []
     },
     {
       "path": "mcp/mod.rs",
-      "sha256": "e0fec34b12373d0868e67dcb008caa0e2b0af39a46c677a199f02968b0d4e68b",
+      "sha256": "3efd21e8bcb9f79a774c983119da5ab333d22d1d6467ad5add297585350e09f5",
       "substitutions": []
     },
     {
       "path": "mcp/omp.rs",
-      "sha256": "d11efdb793ef0d6ceb6cc6321bc8535c4640e9dbe4d77a440aba67e93f0ecc56",
+      "sha256": "e2f0d57ab8b26147605d55b9530896ad7797b1aba26702e9705228ae04d35596",
       "substitutions": []
     },
     {
@@ -476,12 +476,12 @@
     },
     {
       "path": "mcp/pi.rs",
-      "sha256": "63e9ee52925a0290fb819d2abc6ce1d4b13d8e542200407cc0be6e8456868f0d",
+      "sha256": "5ac0c9f3eaa0882767ad7fe816ca80448f4ba1cf0968f059dc7f1a222d0f4d78",
       "substitutions": []
     },
     {
       "path": "mcp/qoder.rs",
-      "sha256": "6b20205e1bd519e1576207429a1c78cd150fe775bcf8281573b5212b6b3cf7ba",
+      "sha256": "8bed5362d67b62ce91f541e1569bc0a1af278c3f8dc90b0eb2fd2d509e94f413",
       "substitutions": []
     },
     {
@@ -491,7 +491,7 @@
     },
     {
       "path": "mcp/workbuddy.rs",
-      "sha256": "bbacc6d63ddc97a8232bcd552c2ce9b309e2e9ff312b6d28c0bcfbaed038f645",
+      "sha256": "5755c598feb4232cf17ae8995310262562fc67b565759311ef42545cb77c3be9",
       "substitutions": []
     },
     {
@@ -506,7 +506,7 @@
     },
     {
       "path": "mode/controller.rs",
-      "sha256": "7fceb8eab73e7ed0481158157ff807ac8f88089905459288d37601fbd79a6485",
+      "sha256": "fc9433e854709d64c5fd9fa5d2e62982024fa41aab4728995f25d31a42cf072b",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport",
         "Android exposes only Codex; other applications never attach during startup or exit"
@@ -529,7 +529,7 @@
     },
     {
       "path": "mode/stack.rs",
-      "sha256": "b7295792daf4104b157de0caa5e29bf2b36966bdd7dc94caeb81193384697914",
+      "sha256": "272e58d8b8b0ef4beb16dca5b533064a1e4382f457df0dd2c0afe107f20c4a8c",
       "substitutions": []
     },
     {
@@ -539,7 +539,7 @@
     },
     {
       "path": "mode/controller/mode_tests.rs",
-      "sha256": "3ca79e623e20985b7ebc955f2bd84c79e820962673e7a0f887dc1a503bf5c793",
+      "sha256": "16aa84d7cf14b966be96af35e8ee5c259df886a22e6b3edbcbceeaae13327330",
       "substitutions": []
     },
     {
@@ -564,7 +564,7 @@
     },
     {
       "path": "opencode_config.rs",
-      "sha256": "e1285592c95068324237166e3710ad42cd402717e66a1307aadfa53fc70e4f4a",
+      "sha256": "78a9dae47c97564409d155492c94b9d9356e73821dc025eb5357067e47a86eb5",
       "substitutions": []
     },
     {
@@ -579,12 +579,12 @@
     },
     {
       "path": "prompt_files.rs",
-      "sha256": "a383e43f2c3082cb378686302b2cc6a9f88b0c9f340648cb220f0ee4a1a33255",
+      "sha256": "832f473f9f755a75ae478054e793180da9e51704afc6201572b10bb55bace528",
       "substitutions": []
     },
     {
       "path": "provider.rs",
-      "sha256": "9fa758db0a11e8fa95e96eb6641456b7a1a23260c801b07e20bf1ead1ac3bb5a",
+      "sha256": "c4d300d3eff719abdcd3d7270a4e9d1aa3deebcdc3f911f3ba56d5aafeeefc69",
       "substitutions": []
     },
     {
@@ -624,7 +624,7 @@
     },
     {
       "path": "proxy/codex_quota_protection.rs",
-      "sha256": "b2e691b3dbde2ac7ca8b5cb4b5bf4d411a0306e63f2c64618e495f981bd7be5b",
+      "sha256": "9e73bffc462bbf4bf46b3ef1a575274cf4ccc49798ca665ea033e38282d3020c",
       "substitutions": []
     },
     {
@@ -654,14 +654,14 @@
     },
     {
       "path": "proxy/failover_switch.rs",
-      "sha256": "903c80452df9943f6bb199d4f7f5f0b6abb464a11ef29dc4b573088a6c6e11d4",
+      "sha256": "ee37f258a29c4715206b0aea51460db842aa3985e0244b80b80dc3be3d629c60",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
     },
     {
       "path": "proxy/forwarder.rs",
-      "sha256": "5f3eee7b61a2b3faa5c2417b4dab7b0380374c4a76e9d6ab19ff0d5b3b00e44e",
+      "sha256": "dddcfe4ee262b6009f3786b9f916d3e9b81a19c2ddec12397ceae4c137e805b8",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport",
         "User-requested opt-in reasoning/item-ID filter before upstream request preparation"
@@ -674,17 +674,17 @@
     },
     {
       "path": "proxy/handlers.rs",
-      "sha256": "6fdfb65a9f36867ba8b51b8e9b5208c3a1a58979421fcea9349fe00be1237675",
+      "sha256": "9efc51efaa020adbfe40aa5ab99473e1fe1d4840708881d3ba2c971191050479",
       "substitutions": []
     },
     {
       "path": "proxy/handler_config.rs",
-      "sha256": "a47d2d3bb85b4171057aaa435285493d5f9a4825e41bf1d2bb5c1b2241435601",
+      "sha256": "8b1f6703264e2f2e68a678d903987d4c932d543c585267922eeea09e6a1d7672",
       "substitutions": []
     },
     {
       "path": "proxy/handler_context.rs",
-      "sha256": "2218218b89deb141b3730a7e31b2d3ee43a563fe3f0a9bc86764ecad0bcbcc18",
+      "sha256": "4ea0e197e9139f97d44409d5b8de19b43764925cf25e9674bfbb746938e024f8",
       "substitutions": []
     },
     {
@@ -719,7 +719,7 @@
     },
     {
       "path": "proxy/mod.rs",
-      "sha256": "3643e6bba7c7adac0b0d8411ead9a29674c95ce4f9cb3501cae2080e36791379",
+      "sha256": "c01c386c3e5ae102fc6c8dc9d7d3a6951a44a458d9b77a64adac8a9d27a5218c",
       "substitutions": []
     },
     {
@@ -729,7 +729,7 @@
     },
     {
       "path": "proxy/opaque_state_rectifier.rs",
-      "sha256": "2a4c1718476ac71778fb3517a6a1a7704478dca8aaa14822a221ec74e13cf122",
+      "sha256": "255d97e5d0fecd16370b406029eee5eca3f1d0e6c8e921ca8f7e95fb70e69a00",
       "substitutions": []
     },
     {
@@ -739,12 +739,12 @@
     },
     {
       "path": "proxy/response_processor.rs",
-      "sha256": "c331830eecb1a31dd5fcd72ed736107f80e70320612ad698c727fe0a1b134afa",
+      "sha256": "801d2ae679fd31c7a6948c192b55e0489e92a483be03dcceec38ae975d514d30",
       "substitutions": []
     },
     {
       "path": "proxy/server.rs",
-      "sha256": "74f27a1a17bf814b3075ca605b796b33c621939a41561f8804b0c2df6627cad1",
+      "sha256": "e670283574fd09b3eb62b3f3faf0e289ff0f19602ea4e450cdbff3c768f97e1c",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
@@ -770,8 +770,13 @@
       "substitutions": []
     },
     {
+      "path": "proxy/tests_upstream_stream_mode.rs",
+      "sha256": "458cd4c03ce275ee87a3ac822aa177116372e8ccc0c8cf73ec58f08d090e48af",
+      "substitutions": []
+    },
+    {
       "path": "proxy/thinking_budget_rectifier.rs",
-      "sha256": "40062f1acbc0e3b8561a6ffa0a59856265a42ca5b1c7f6e561ee030a8d8e3b84",
+      "sha256": "26fd2d1e08669cfa996ea1f914af3db1196f7962df844a47414da9f5a20e62a7",
       "substitutions": []
     },
     {
@@ -786,7 +791,7 @@
     },
     {
       "path": "proxy/tool_media.rs",
-      "sha256": "c9c66b2ab9b21502589d286706cef0f54ab46c09f6bf76d744394008975c2556",
+      "sha256": "e0c66c3c2cd9e4e8c1fc2a15ab6eeb81b79ff22fc07be7568d9e3fb4bf41432e",
       "substitutions": []
     },
     {
@@ -805,8 +810,13 @@
       "substitutions": []
     },
     {
+      "path": "proxy/upstream_stream_mode.rs",
+      "sha256": "f26513f1a97f78a7005892638fbe7cb314851fc8d5cf1cc8602130508005f833",
+      "substitutions": []
+    },
+    {
       "path": "proxy/forwarder/copilot.rs",
-      "sha256": "5300f46d1b01a6d0e8755df054b959cad07c5a3dfa68ab2bf8e2183d6507a1bd",
+      "sha256": "e811e80d93a221615db183d87c8f32badd78a1c5a5f010a75a189708ee173546",
       "substitutions": []
     },
     {
@@ -836,7 +846,7 @@
     },
     {
       "path": "proxy/forwarder/request_body.rs",
-      "sha256": "df895942a3dd9312b666b3b7ced43cfd667dcbaf5c7c479c7a3b27a020674ca5",
+      "sha256": "9306a7dad25950412493af6d2be0c434a85bfbbcfab75db86d6013e9bfff3cb2",
       "substitutions": []
     },
     {
@@ -851,7 +861,7 @@
     },
     {
       "path": "proxy/forwarder/tests.rs",
-      "sha256": "f18deb6b70acae5329579e625e2b8e396a7621ee714437c3572fc7cce3bf4f87",
+      "sha256": "90bd99c370c6ca9cc98f9c74ddabd78e42c79c98c18fa3f16d3706ff1445acb3",
       "substitutions": []
     },
     {
@@ -888,17 +898,17 @@
     },
     {
       "path": "proxy/providers/agy.rs",
-      "sha256": "dfbdc354aa4ef9924f436617fbc7a11f891166331f5180013f2ca9acf9c96f7c",
+      "sha256": "f557a06fab60d70de153be09f8f38ba78c40ee2c3c898ec668257da6fc50f580",
       "substitutions": []
     },
     {
       "path": "proxy/providers/auth.rs",
-      "sha256": "b20d7765236c6a45dce7c2135d7aaff845e5b987828fde868234254899e675b4",
+      "sha256": "24ccbb96bcbec6f4037dd12624ed9a5f1fcde6c4f82ed035cd788e545bc9bd57",
       "substitutions": []
     },
     {
       "path": "proxy/providers/claude.rs",
-      "sha256": "164a3ddad0e10dede58c195c8caa6915c4772a6b03d9f15b5d9d54e664032e74",
+      "sha256": "2813eed89bd1986fd14ffc15cf6c0417c7b2b36739b2ac0937fbf730ef5ab69c",
       "substitutions": []
     },
     {
@@ -908,7 +918,7 @@
     },
     {
       "path": "proxy/providers/codex.rs",
-      "sha256": "d4bdaa6517fc24dae676ee35e725a422ba96684615018e81f50052d7a389670f",
+      "sha256": "94916ba60bf318965420b6912ee892073665240deeae6006b3c162cd8276baab",
       "substitutions": []
     },
     {
@@ -933,7 +943,7 @@
     },
     {
       "path": "proxy/providers/codex_oauth_auth.rs",
-      "sha256": "3ebe2a5e7c9485453432cab00e5727013bd60f19405b8e5d18b28b97c09e4905",
+      "sha256": "180eceff8fe490734f263885a9c4867a639c13662767086d040e8ddbb2eda0c7",
       "substitutions": []
     },
     {
@@ -943,7 +953,7 @@
     },
     {
       "path": "proxy/providers/codex_responses_sse.rs",
-      "sha256": "acc91eaa165595d5d6f9e7504fa020a310347a8bc56239ce33d1ff6085f1a301",
+      "sha256": "8010bb6320e13170c5a5ac1a6bbcfb5f81aa950db0ffdac8ac728d9407e1ecc0",
       "substitutions": []
     },
     {
@@ -988,12 +998,12 @@
     },
     {
       "path": "proxy/providers/mod.rs",
-      "sha256": "2967158586f50ad3548f9ab35ea1de7401ef9ec2487a136448c1537d3db5ef08",
+      "sha256": "1c2df4fab4bc5fff51d4abebcc9d6db36337ba3d3780c8562d27bc5493ffe9fa",
       "substitutions": []
     },
     {
       "path": "proxy/providers/reasoning_bridge.rs",
-      "sha256": "a8fb6ac31261daf52012282c5c1b8aa822c190dd79f1dbd4cc24e0f92c5e13a6",
+      "sha256": "8607e9bd5bd48f404eda3755711614293b7851b457bbca5360fd5e1c745cfb30",
       "substitutions": []
     },
     {
@@ -1003,17 +1013,17 @@
     },
     {
       "path": "proxy/providers/streaming.rs",
-      "sha256": "b18a73bc5bff34e0245bd1b6b1cfb2da45bdf20dd635a70f111cb58ec02e71cd",
+      "sha256": "215f5aeae7c088d6473eb969cfdaa99486fcceab13882128032d5101a4df382d",
       "substitutions": []
     },
     {
       "path": "proxy/providers/streaming_codex_anthropic.rs",
-      "sha256": "247f30d51f82bb96fb310a7647c057fab60d70b9052172c56ff5666626622b97",
+      "sha256": "d18396671a62e1e104b1ef87a2144d6624c72e1fd01f3ec71ea6e5f622f1bdd2",
       "substitutions": []
     },
     {
       "path": "proxy/providers/streaming_codex_chat.rs",
-      "sha256": "98a016a165c0aa2a4bd4c38e19d8d053810d867d75b84e1c5fa9aa6c89167e0c",
+      "sha256": "64adc58373a6a3343bfc595497c66968672195f95ffbeff74a120e9f6635aca5",
       "substitutions": []
     },
     {
@@ -1023,7 +1033,7 @@
     },
     {
       "path": "proxy/providers/streaming_responses.rs",
-      "sha256": "9a8529dc8cea704a0f54cc8f399c8ab11b1c48e370e260cd5f0cfe8a93d894f7",
+      "sha256": "eb39a1a62d309f9d706c6e866f6cc8f86d6a8b00998888b3ce5a590d01629b05",
       "substitutions": []
     },
     {
@@ -1033,12 +1043,12 @@
     },
     {
       "path": "proxy/providers/transform_codex_anthropic.rs",
-      "sha256": "f86bdedddcbea1ff824d041a4e78d6ca2e443ab4d5b59e7075cb347a6812fc8e",
+      "sha256": "e1521acee8798e19d0f5bfa5e3d2af8cf2b57ce89a4be770f1640e95a75322bf",
       "substitutions": []
     },
     {
       "path": "proxy/providers/transform_codex_chat.rs",
-      "sha256": "8eddb239b645534609bd239262dceea818cf09cd7b27cc5d7e568f34161f5914",
+      "sha256": "ded0ff0e5c1f126620c8dd2cdfa9d39241fab741bc52590b99c7f5b00efc84db",
       "substitutions": []
     },
     {
@@ -1068,7 +1078,7 @@
     },
     {
       "path": "proxy/providers/transform_codex_responses_xai_sanitize.rs",
-      "sha256": "2b9db50013b683981ae180113d2fcb942b2a3958ccfd0ecd4325fbb2df175da9",
+      "sha256": "c359976587823e7c3b67c696cb845da313a787a0ba8ecae4e2dd7b806b20757c",
       "substitutions": []
     },
     {
@@ -1078,12 +1088,12 @@
     },
     {
       "path": "proxy/providers/transform_native_responses.rs",
-      "sha256": "79db6ba93d3c284d2e2c46a54684b1c5b75c1c698644988252783334598d532d",
+      "sha256": "b6845fad71f91f841cfbd4afc85f3a199699e85a77ed7f5e356959912df435d9",
       "substitutions": []
     },
     {
       "path": "proxy/providers/transform_responses.rs",
-      "sha256": "0696d4b8d5c593d3e3917f57d99442fce93a1c340e21eeda0ee0883b037ae31d",
+      "sha256": "4ddde52122457cd3bb123056c37dc2deb72c3f495f2024b0fdb1d2b16437c33f",
       "substitutions": []
     },
     {
@@ -1097,18 +1107,28 @@
       "substitutions": []
     },
     {
+      "path": "proxy/upstream_stream_mode/tests.rs",
+      "sha256": "64d78e461cc582dd1f02eaa76960d76e283336a992ed725b1fc0feb41e5ef455",
+      "substitutions": []
+    },
+    {
       "path": "proxy/usage/calculator.rs",
       "sha256": "0a7fe48545177d113e3fc5ba1c6a6e0ca22eb53ff9b182d6e6bf177d0c4e5647",
       "substitutions": []
     },
     {
+      "path": "proxy/usage/codex_pricing.rs",
+      "sha256": "28c1858c460d859a72bd615c2737ae878f991e4e33bae31b8cce922dfa6eb2e9",
+      "substitutions": []
+    },
+    {
       "path": "proxy/usage/logger.rs",
-      "sha256": "a0413613b0188ca80adfe3bebf3e07ba85e2da7d58ce8ed76c0e14f48147441b",
+      "sha256": "eaff88ae6590556b8ec40d5ace47ef14d8f4e3bd36c1f6f792c29782ba718dd8",
       "substitutions": []
     },
     {
       "path": "proxy/usage/mod.rs",
-      "sha256": "69026faa8885bd56be42863347dd2ce2c813b7a9477bc65216b9f110fb094ed5",
+      "sha256": "9d294a243c836e60cc45fdba82597b2bdc73caa81e14e0be8b730644798741e4",
       "substitutions": []
     },
     {
@@ -1118,12 +1138,12 @@
     },
     {
       "path": "proxy/providers/claude/tests.rs",
-      "sha256": "56a59b1bf93ffa9439a79aa2fe5e966b474c14f8eac0cc66a5fe5c9e29d8a9e2",
+      "sha256": "4106d5acdd364c48c918d0eb474dcb8f22f4f0a67b14e824ba378af1c4c948e9",
       "substitutions": []
     },
     {
       "path": "proxy/providers/codex/tests.rs",
-      "sha256": "e8ccd4837aa2168dc5fe0c8a39a5158264d5ee8932df2c78ee9ff29941ef23f2",
+      "sha256": "e3610b76060aa1e997ca386b3a1034c0368bb7c732c8b62c606c65ee1f1e1497",
       "substitutions": []
     },
     {
@@ -1138,7 +1158,7 @@
     },
     {
       "path": "proxy/providers/transform_codex_chat/tests.rs",
-      "sha256": "3d001d73a13857f7858b3457e4544f96d5156e412edae58a21c039bccf409335",
+      "sha256": "00104a9ee10991a84c34ac6f0a8dd71f5ad42ab33d08e6afbc0cb1fdb1d9b172",
       "substitutions": []
     },
     {
@@ -1148,7 +1168,7 @@
     },
     {
       "path": "proxy/providers/transform_responses/tests.rs",
-      "sha256": "5d3b9b0ddc9b18b155ce5d27383ed1ebc48a5c156c8df60cf813627eddbf341f",
+      "sha256": "eb88daa89d9c10c99b35d92ed01cd4e81ed2001a320fba8462ed8464c1b6f3bc",
       "substitutions": []
     },
     {
@@ -1185,7 +1205,7 @@
     },
     {
       "path": "services/balance.rs",
-      "sha256": "ccdfcdd0e52f8cbf6e2ffe93ced421c88a24f7fd283d1914a26fdc7d37344025",
+      "sha256": "1cdf9bcb6a2e5fc56d9d12b4e998d0fe60f8c2fa60b757bc27d634c12dc6e772",
       "substitutions": []
     },
     {
@@ -1205,7 +1225,7 @@
     },
     {
       "path": "services/coding_plan.rs",
-      "sha256": "2793e9c40a7c0b199def9fb8ef148b28b02b119540bee840240419a3c9757c3b",
+      "sha256": "de49a8e67e3077ada12a583e44de8339ac5cd39d0fdc53ee15b224161069871e",
       "substitutions": []
     },
     {
@@ -1227,7 +1247,7 @@
     },
     {
       "path": "services/env_manager.rs",
-      "sha256": "335ea702e5ae1c21df2b28ea58e04f579153021f02beb213ede032da09f9368e",
+      "sha256": "2d724d67652af2c7e58a48c5fb4929a8e380028b7228cd0fbe937ce18a27ba11",
       "substitutions": []
     },
     {
@@ -1242,7 +1262,7 @@
     },
     {
       "path": "services/mcp.rs",
-      "sha256": "abe06d75e34e065e318b247fdee97ce695496f85b5b91d3c6a18e9d222095909",
+      "sha256": "883161fcedfd45081a71f6dc2c5decb2ea1c2773a4404ed26f3f68cfe947d703",
       "substitutions": []
     },
     {
@@ -1261,7 +1281,7 @@
     },
     {
       "path": "services/model_fetch.rs",
-      "sha256": "7b344538d070d341ca2f056e59fdeee14d39627180f984aea427f4d05c4b5c05",
+      "sha256": "337aca1de4a5c71681302ce0a566692344ad98dc90c56ab2174b1a6b7b11c249",
       "substitutions": []
     },
     {
@@ -1291,14 +1311,14 @@
     },
     {
       "path": "services/prompt.rs",
-      "sha256": "49edff1de025d508cd7f9d530e83ef0647f0e74261d9b665f653279fe578efa2",
+      "sha256": "8990c1e5d3ce55a6037538cdd40b879766d6bcd5e38cd6f070e4cd34641351f4",
       "substitutions": [
         "Original prompt backfill/enable/save reads and writes use SAF transport"
       ]
     },
     {
       "path": "services/proxy.rs",
-      "sha256": "a288ddd5bf4d931e5f3151ffd3cddfed59b77cd073f9f7e85581d0a004492929",
+      "sha256": "d89669afcca295e8a9e8cc24818f7fcedd69e3340ebd12fd8b81d7f50ba1a9ae",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
@@ -1320,12 +1340,12 @@
     },
     {
       "path": "services/session_usage.rs",
-      "sha256": "b77c512586da28a974e2b2839602a8c32edfed830beb5da2e77f40138778dc9d",
+      "sha256": "93e08d65d5c6d9cc651eaa9f53b1f6983dabec575009a08428a332605c2b2946",
       "substitutions": []
     },
     {
       "path": "services/session_usage_agy.rs",
-      "sha256": "c64fdffab0a0b80f68f7c0803c85035afb29c79537693446736d0766818fbd6c",
+      "sha256": "3d48637b38c924a6801ad075c81f60dcc7f75bbd63ecbd64803230aa5f40195b",
       "substitutions": []
     },
     {
@@ -1340,7 +1360,7 @@
     },
     {
       "path": "services/session_usage_codex.rs",
-      "sha256": "48688d84203a2c336562ca5b58c82b53ae429e840e3d1cebc3402940826f4a8e",
+      "sha256": "e0c1d4754f177138cd3458bcaf3c6c69efa24648786c35bc2a0f89566eb2254d",
       "substitutions": [
         "Original session parser reads a SAF-populated private cache; no URI is a native path"
       ]
@@ -1352,7 +1372,7 @@
     },
     {
       "path": "services/session_usage_dsh.rs",
-      "sha256": "1a2cf9ad8a0363911b5e6ad398c7c166a59b1fd3f34f7398471e5e28a03a40de",
+      "sha256": "78d5f97845789d5c5c844d90c1fab307e6acb7be1593a1aef69ea142ad33e816",
       "substitutions": []
     },
     {
@@ -1387,7 +1407,7 @@
     },
     {
       "path": "services/session_usage_pi.rs",
-      "sha256": "c58f7e02ca68bd7276a398b57f1db28039a122d7e582f0c19b030770143cf26d",
+      "sha256": "e5a1fdcae228c743079ecd9986452f55d1efb49e59af98111878a7cac1842250",
       "substitutions": []
     },
     {
@@ -1397,7 +1417,7 @@
     },
     {
       "path": "services/session_usage_workbuddy.rs",
-      "sha256": "4008d533b7de1564696b3914bf9bff44644698f553a0aee097ad35b035375459",
+      "sha256": "cacdb3c44c60b23443d2215041be73f2ebec1cd668884be1dffa2a5bfdb98e6b",
       "substitutions": []
     },
     {
@@ -1407,7 +1427,7 @@
     },
     {
       "path": "services/skill.rs",
-      "sha256": "d6902fa845f6f044555e555bc9b6032131c8c284dc625ff567dfc0553aa89eca",
+      "sha256": "32aba4dac790c8702cb7f1b7d9e079abf9ddcb4175167378b0611cc9058c706f",
       "substitutions": []
     },
     {
@@ -1434,7 +1454,7 @@
     },
     {
       "path": "services/subscription.rs",
-      "sha256": "fa2338f70269fc0aec0ecf4cb1c2cda583674e3cddb3b281d6de91b679c03a82",
+      "sha256": "f7edd455c355560f01f453cb59ae671e14cfb20c962dcff56363deeda97104a1",
       "substitutions": [
         "Codex quota credential file read -> SAF; host keyring remains inaccessible",
         "Non-Codex Gemini OAuth literals -> optional local build environment; absent credentials disable its unused refresh"
@@ -1442,12 +1462,12 @@
     },
     {
       "path": "services/subscription_agy.rs",
-      "sha256": "f709c85717d581ad94eea313dc7be3b5b0d1c1761bd87ee35589995962972fbd",
+      "sha256": "b9d34c4a5f50ea40f5bee81a337ce05fe05d593483e540d7d97b1ca5f43d53bf",
       "substitutions": []
     },
     {
       "path": "services/subscription_grok.rs",
-      "sha256": "8b3a51bb9081ffb5b28730d50923e244cd1329062d1f2a6c6a65e6d138dfb781",
+      "sha256": "cbde1f84edcd5b561648579f6e917f4910e5e54fabce9abd51821b6b1396bdfb",
       "substitutions": []
     },
     {
@@ -1462,7 +1482,7 @@
     },
     {
       "path": "services/usage_cache.rs",
-      "sha256": "0a73dc45f856713451de243893b139f53d0040207c9725c8b8e1d06f267a1243",
+      "sha256": "dd09cbbe784d81ff22973e018967a41e0993960129468b26ee695fa873d5dcf3",
       "substitutions": []
     },
     {
@@ -1472,12 +1492,12 @@
     },
     {
       "path": "services/usage_stats.rs",
-      "sha256": "6fb87f0fba868762782968dc0d3a6bcd1bba61cd73a06ed8d723f921fe807391",
+      "sha256": "22a39d0fdf383ad6cee0c4d02b380e0bbfb669a60c91389175f5ed76a49e85f3",
       "substitutions": []
     },
     {
       "path": "services/webdav.rs",
-      "sha256": "3c56f7639c9c2c9adbe4221a4bac78f95e1d1b0b508fcda7ff651f4639d25e52",
+      "sha256": "ffca02bc6a8f89f973a29d284601fb8e9729eae6d63e63aad1b7ca69e40f15ef",
       "substitutions": []
     },
     {
@@ -1492,7 +1512,7 @@
     },
     {
       "path": "services/agy_account/acp_login.rs",
-      "sha256": "f33602f5a334c25463f8ca3c033b611d7e86935d3e7fa473258c2923ba592bb9",
+      "sha256": "5ca5bd7a2131e21e8d0bf8447e882770e896821e41a072b1ed553ab630dfe440",
       "substitutions": []
     },
     {
@@ -1502,12 +1522,12 @@
     },
     {
       "path": "services/agy_account/keychain.rs",
-      "sha256": "31a5d2e982275c021ba13a8eb2f5ab15c10bff3e34a23be344e1911dc63a7aae",
+      "sha256": "adbcf43f77cbff7580b868aaa1c1e1db950e64e7f15283293e081682a3dd82e2",
       "substitutions": []
     },
     {
       "path": "services/agy_account/mod.rs",
-      "sha256": "a3ee8be4d471bd7e64d43307c0bd4755c94662b9b10eae9b010b873d2588f47a",
+      "sha256": "4f1de265b05376a20761830fa594f58b73baa6d85f7f9d1f05b451b6fd86d286",
       "substitutions": []
     },
     {
@@ -1517,7 +1537,7 @@
     },
     {
       "path": "services/agy_account/tests.rs",
-      "sha256": "f2f102958f0287236c84a68b3daaa4dec7a9c15d9f480c66307d44e75c90e9a9",
+      "sha256": "94612c97bab57bb9a828cd73a0d7f61149e9c5fc0ce312220a7627c8ec57703f",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
@@ -1529,7 +1549,7 @@
     },
     {
       "path": "services/claude_account/identity.rs",
-      "sha256": "406245f8e41dde920261e75d88d8562c6b662b14accd1535e31b2a586c60f61b",
+      "sha256": "d55b011f5fcfc520317db7d3306ff43c39b4784b343855d3a95e1d04ee926c1b",
       "substitutions": []
     },
     {
@@ -1544,7 +1564,7 @@
     },
     {
       "path": "services/claude_account/mod.rs",
-      "sha256": "82f1e9b518c476db5ec890e7c06ba88a552133c81009b35d99f6d851bafa1c21",
+      "sha256": "a23f637a09f6fd521650cc8708434284e5d2b21e1e8513f387f8390806f3eae5",
       "substitutions": []
     },
     {
@@ -1554,7 +1574,7 @@
     },
     {
       "path": "services/claude_account/tests.rs",
-      "sha256": "4de2d1d55e692f2b07c0d1c7ff00748f2e5146bd30c4d6437eb9dc2df70ee06f",
+      "sha256": "1d0911cb529c0b96581f348f2b4da16bc6d926807f9f8ff1e0fe114cb8ef86eb",
       "substitutions": []
     },
     {
@@ -1564,7 +1584,7 @@
     },
     {
       "path": "services/codebuddy_account/mod.rs",
-      "sha256": "830b0e7fabf6465569b1e2e7d187f7010dc8600bb362d1c05cfc8d3031677db7",
+      "sha256": "ce8453a887d3a02bb184e650085c2ca29b0642a56114ae300c1c32e28cf6152a",
       "substitutions": []
     },
     {
@@ -1599,7 +1619,7 @@
     },
     {
       "path": "services/plugin_manager/agy.rs",
-      "sha256": "a1d926778effc956f08749e127ac1de78dc062512d8e67af0413336009cb41c7",
+      "sha256": "cefdaa9e8ae826c6619c8355ace41d28720d85ca1ea2acbdeabb0156692a3b4f",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
@@ -1621,7 +1641,7 @@
     },
     {
       "path": "services/plugin_manager/mod.rs",
-      "sha256": "35e767879dd8f98f5e4673609846476448fc78eb5829403778a87e1777acf388",
+      "sha256": "72937777748a51e1fe359d1061cc5db6f82a7d09042112217ee17803e8e575b6",
       "substitutions": []
     },
     {
@@ -1638,7 +1658,7 @@
     },
     {
       "path": "services/provider/agy_direct.rs",
-      "sha256": "c486b9e2be0fecbc2c4c5cce644859ce2df23e35be235e4de1cf05fbb5ea14c2",
+      "sha256": "205391bb5f3b27fe43fab90a86073578c154a2cd072f81f73d73e7e296ee8050",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
@@ -1673,7 +1693,7 @@
     },
     {
       "path": "services/provider/codex_direct.rs",
-      "sha256": "c2fb5697493af771f47db95f5bc05a266824df27b21c2cd0bca7df524fcea3b6",
+      "sha256": "53b868ef851121576f781d924579346b5c82272f8394e7ce3be14e837443e9d6",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport",
         "Publish Codex catalog before config; guarded auth remains first"
@@ -1681,7 +1701,7 @@
     },
     {
       "path": "services/provider/codex_editor.rs",
-      "sha256": "bee591ceafa047db3eb794f0be55910c353f37774e037074f6e28e1ae0c0d727",
+      "sha256": "0f30500c86e695b3fde2a070ced3c7578172ccd85331041af40db9abf91a4ef9",
       "substitutions": [
         "Expose read-only native file relationship check through existing writer projection"
       ]
@@ -1693,7 +1713,7 @@
     },
     {
       "path": "services/provider/codex_official_models.rs",
-      "sha256": "4413bb173af8c8e59a939a8ac7eb461c1bc4c0c03fe849776d337649417643cf",
+      "sha256": "ac9a1ad19ed207912794aba6211e5b9aee7e895e4073a21143d3d6ef309341c0",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport",
         "Codex file reads and existence checks -> SAF-aware platform I/O"
@@ -1701,7 +1721,7 @@
     },
     {
       "path": "services/provider/codex_terminal.rs",
-      "sha256": "7611dbbdea76a2ff36d8d89aa091d006573c40b8e96a3ca62ba4f16d7974945c",
+      "sha256": "bfdba8e5dd4d2a4d8eefec6f7ecf8e772e25e2db253ff694bdd056814ab53007",
       "substitutions": []
     },
     {
@@ -1753,17 +1773,24 @@
     },
     {
       "path": "services/provider/live.rs",
-      "sha256": "690b9c7e475b785c349aa67e1fd6196635d95e1934182962d980d80c43719308",
+      "sha256": "05bd294d7f867c07b6df28fc9b572e9659906a704127cb5951fed329ed6d341f",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport"
       ]
     },
     {
       "path": "services/provider/mod.rs",
-      "sha256": "217fb859ab32bfede9617a6edc9b122c987a2222daddfc6e01b299e95db4aeca",
+      "sha256": "0d1464b16b320dc781fc81fb22048876e727f5e2bcdee72889027ad29783595d",
       "substitutions": [
         "Tauri event/state/runtime transport -> Android platform transport",
         "Expose upstream TOML edits to Android raw-editor command"
+      ]
+    },
+    {
+      "path": "services/provider/official_account_cards.rs",
+      "sha256": "3baa57c91f0cc26321ae10d1e0e3b62168dc2ccaa7b0cac5ad2945b1c9127565",
+      "substitutions": [
+        "Tauri event/state/runtime transport -> Android platform transport"
       ]
     },
     {
@@ -1773,7 +1800,7 @@
     },
     {
       "path": "services/provider/opencode_tests.rs",
-      "sha256": "83a14d5133ff3209d9f7194ca475f84ad6fb530cffdc3fed96e8cd9e6b68dfb9",
+      "sha256": "eb5d6f634f8bfec4b2507d1fbf010ee078ebfa7e6df6ef250d495b5eed3065c7",
       "substitutions": []
     },
     {
@@ -1793,7 +1820,7 @@
     },
     {
       "path": "services/session_usage_agy/native_models.rs",
-      "sha256": "54574865446756404d5a1da088c390c06eaa992cea98b0792210c278cbb10f2e",
+      "sha256": "6bc1b71ce342b47bf344cbc6d459e9762b5d141c8963fc9227b5ecb0f2baeb04",
       "substitutions": []
     },
     {
@@ -1802,8 +1829,13 @@
       "substitutions": []
     },
     {
+      "path": "services/session_usage_codex/reprice.rs",
+      "sha256": "5df6ac9c2df30e8af2ec9b18d5cddae0645c7b21c008105d14923ad2ea24dad5",
+      "substitutions": []
+    },
+    {
       "path": "services/session_usage_codex/tests.rs",
-      "sha256": "17ea252bc9a0e5afbef6d1ae702f68867bead9020adeb09a49aa0eca283c4003",
+      "sha256": "4bec6b100e5556884a16c2a98a13db42b418e9bba0a818f598723a2618d3bec7",
       "substitutions": []
     },
     {
@@ -1833,17 +1865,17 @@
     },
     {
       "path": "services/skill/sync.rs",
-      "sha256": "eee39c3c86b22e90b7b1c31d6d60467f694a4b796bebae7a6c9bbf58ac02a4a4",
+      "sha256": "7c4c5a841a31c69b070cfcbc976a7738cb9106ed6eccc22d91dfbafb87a84486",
       "substitutions": []
     },
     {
       "path": "services/skill/tests.rs",
-      "sha256": "1f375ecde84ff91a101c228d7587660fc1a17af641098f9f90002b684293b72e",
+      "sha256": "c7d7b5a9a6ebeb7c703fcd6d66eb984dc6a4867a9cf90d9bc9a261753374ef59",
       "substitutions": []
     },
     {
       "path": "services/skill/update.rs",
-      "sha256": "2ef6804b9a9c3dd1536e7fa753a6e3dbc7b5a59c88e98f606ad72ec6e5178406",
+      "sha256": "82c2a932b2a8c2b91447da74c9a993de57cef00036692c8f0635323f8f54a7de",
       "substitutions": []
     },
     {
@@ -1853,7 +1885,7 @@
     },
     {
       "path": "services/usage_stats/tests.rs",
-      "sha256": "0b550d2a87e113c42f1a186212394edce481bef6c9400540870e2c50c03ca3b0",
+      "sha256": "50153dbe37280a13cdff0f3464d6183069c80e36d195023bd25ef9268f898763",
       "substitutions": []
     },
     {
@@ -1863,7 +1895,7 @@
     },
     {
       "path": "services/workbuddy_account/mod.rs",
-      "sha256": "4bdd06fa041fec9946a024c993e5612157e1a3d1b28852a0658ea4d89965b063",
+      "sha256": "70e1a0a0694f7d8d504b6097ef7531958e78efca05bd04d6f6970e7bfd4306a0",
       "substitutions": []
     },
     {
@@ -1873,7 +1905,7 @@
     },
     {
       "path": "services/workbuddy_account/tests.rs",
-      "sha256": "8cdefd3b2e351b3b184acba15e896ccfcc2ce8c2b4099a31d55abd8c78af6b91",
+      "sha256": "aa68607551b84943e9001038285e9c4e1c3254ead32fd581fa4699a2ff00e74a",
       "substitutions": []
     },
     {
@@ -2088,7 +2120,7 @@
     },
     {
       "path": "services/claude_account/snapshot/creds.rs",
-      "sha256": "d3ddf5d659ed9a55856d9df0fe484abb517b42fc70be1e51956fa8702211f54d",
+      "sha256": "e289a3b1c33728956726b03a1de0cbf10cafd8ed26c1248b430bcf5911555cbf",
       "substitutions": []
     },
     {
@@ -2098,7 +2130,7 @@
     },
     {
       "path": "services/claude_account/snapshot/mod.rs",
-      "sha256": "80cb66a9eff348043a72b05a5e276365000339f88af4e143621e6f0e66944fd3",
+      "sha256": "55fa8744215f1a4d820ab9f3bf570e5e778734ef51084278c192e1fe3aafbf20",
       "substitutions": []
     },
     {
@@ -2123,7 +2155,7 @@
     },
     {
       "path": "services/claude_account/snapshot/tests.rs",
-      "sha256": "f825f7d836fb6dbad934e3e339b84350b06363357d28fc51344d70022470e973",
+      "sha256": "be9f310d45bad5cfc963ea7eb64d1644110d4a8db7bac5f5082e81f24dc58e5e",
       "substitutions": []
     },
     {
@@ -2170,7 +2202,7 @@
     },
     {
       "path": "session_manager/search.rs",
-      "sha256": "8b138800f568b7544591328f16b5f0f3bc46ae7c165da64d573ff71a42f0408b",
+      "sha256": "3006634dcc0e4422b79a5d9bb7c1344d8cdf37ff1616ba618d73754360745f0f",
       "substitutions": [
         "Original persistent FTS and background indexing use scoped private cache; pause before grant changes"
       ]
@@ -2182,7 +2214,7 @@
     },
     {
       "path": "session_manager/providers/agy.rs",
-      "sha256": "0c81c127c82179b3de11825c722c639ed44154b91b8c8548c7c0b1a867db62a0",
+      "sha256": "b40e2a88e7e183691115fbcb0e079a2092f37eb452ff9d8d3a628a7f4092b6d8",
       "substitutions": []
     },
     {
@@ -2192,7 +2224,7 @@
     },
     {
       "path": "session_manager/providers/claude.rs",
-      "sha256": "a1f01d51098dcd8f19813b1d63b06f2003141e2dceabafd92d73b45aacf85f1b",
+      "sha256": "ba16aa74c1f3268b2c908dad7c01668b784e21e260b7a40fe6159074a8cf36ae",
       "substitutions": []
     },
     {
@@ -2294,7 +2326,7 @@
     },
     {
       "path": "session_manager/providers/workbuddy.rs",
-      "sha256": "3a4ec44437a9c38e8edf61068d7efc4bcf976c715355879c4e2aef67f8479f1f",
+      "sha256": "83996ae5f282e8e30d688e31ac3738bc5ce48bb9d2065939d1b06ec56905b4bf",
       "substitutions": []
     },
     {
@@ -2304,7 +2336,7 @@
     },
     {
       "path": "session_manager/terminal/mod.rs",
-      "sha256": "2aa5576ba77ad6f9ec757c7715e4a9e9fd4cafc0edf4f59927c49215325fbc18",
+      "sha256": "87603b7114214c467b9ea2af2467494144bc60e8034921554ae0b4dfeefc9d49",
       "substitutions": []
     },
     {
@@ -2314,13 +2346,15 @@
     },
     {
       "path": "settings.rs",
-      "sha256": "43bfd774825ffa8d1ae3b52955089da97ada02aac50576d713da359ab91f74b8",
+      "sha256": "2466210552a17958c524f5e615414322d8752e8c23e7ded02caec9af950f7896",
       "substitutions": []
     },
     {
       "path": "store.rs",
-      "sha256": "0127d1315a30c9791dbca6c08b2f32c1f5d5839edaa8fed3096fce98ba8e6596",
-      "substitutions": []
+      "sha256": "99ab727f39dfe461dc457cdcbd7a242ee5869f08ad494dfd97fff91abd4b3279",
+      "substitutions": [
+        "Tauri event/state/runtime transport -> Android platform transport"
+      ]
     },
     {
       "path": "sync_utils.rs",
@@ -2346,7 +2380,7 @@
     },
     {
       "path": "workbuddy_config.rs",
-      "sha256": "6e8970c376352e551f08bcfae31145208e61c68eb8ba44dd99c744bc58ee609a",
+      "sha256": "00e8e279b01d0889312c7d0f5b22f8c7533b23eba2bb80a516fb54eca353630f",
       "substitutions": []
     },
     {
@@ -2363,7 +2397,7 @@
     },
     {
       "path": "commands/settings.rs",
-      "sha256": "311fa3106824f46fb915b4cd8b56313b6870677096b2f86f34acb7d7d30cc30f",
+      "sha256": "b1df1313fb06eb12d103b67915f0bcdc754eec0979cad8c2247e051df6cb192d",
       "substitutions": [
         "Tauri command transport -> Android JNI",
         "Desktop updater/tray and non-Codex config writes omitted; existing-history migration reports SAF limitation, configuration resync/rollback unchanged"

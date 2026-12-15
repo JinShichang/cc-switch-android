@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import i18n, { mt, currentLocale, changeLanguage, LANGUAGES } from "./i18n";
 import {
   useCallback,
   useEffect,
@@ -25,7 +27,6 @@ import {
   Minus,
   Moon,
   MoreHorizontal,
-  Pencil,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -42,7 +43,7 @@ import {
 import { Sidebar } from "./components/shell/Sidebar";
 import { AppPageHeader } from "./components/shell/AppPageHeader";
 import { AppGlyph } from "./components/shell/AppGlyph";
-import { ProviderIconBox } from "./vendor/components/ProviderIconBox";
+
 import { SkillsIcon } from "./components/BrandIcons";
 import { Button } from "./components/ui/button";
 import { SegmentedControl } from "./components/ui/segmented-control";
@@ -58,8 +59,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { resetAndroidData } from "./android/commands";
 import { DataStatus } from "./android/DataStatus";
 import { ModeControl } from "./android/ModeControl";
-import { providerNeedsRouting } from "./vendor/utils/providerCapabilities";
-import type { AppMode,AppModeView } from "./vendor/types/proxy";
+import { ProviderRows } from "./android/ProviderRows";
+
 import { CodexOAuthSection } from "./vendor/components/providers/forms/CodexOAuthSection";
 import { SessionManagerPage } from "./vendor/components/sessions/SessionManagerPage";
 import { UsagePage } from "./vendor/components/usage/UsagePage";
@@ -67,7 +68,6 @@ import { ProviderEditor, Modal } from "./ProviderEditor";
 import { invoke, isNative } from "./bridge";
 import {
   exportProviders,
-  formValues,
   importProviders,
   newProvider,
   readSummary,
@@ -112,13 +112,13 @@ const EMPTY: AppState = {
   native: isNative,
 };
 const message = (error: unknown) =>
-  error instanceof Error ? error.message : "操作未完成，请重试。";
+  error instanceof Error ? error.message : mt("操作未完成，请重试。");
 const date = (value: number) =>
-  new Intl.DateTimeFormat("zh-CN", {
+  new Intl.DateTimeFormat(currentLocale(), {
     dateStyle: "short",
     timeStyle: "short",
   }).format(value);
-const number = (value: number) => new Intl.NumberFormat("zh-CN").format(value);
+const number = (value: number) => new Intl.NumberFormat(currentLocale()).format(value);
 type Dialog = {
   title: string;
   body: ReactNode;
@@ -139,17 +139,6 @@ type SkillEditor = {
   draft: string;
   folder: string;
   create: boolean;
-};
-const PAGE_NAMES: Record<View, string> = {
-  providers: "Codex",
-  mcp: "MCP",
-  skills: "Skills",
-  prompts: "提示词",
-  sessions: "会话",
-  auth: "授权中心",
-  usage: "用量统计",
-  apps: "应用",
-  settings: "设置",
 };
 const PAGE_ICONS = {
   mcp: Server,
@@ -226,6 +215,19 @@ function More({
 }
 
 export function App() {
+  useTranslation();
+  const PAGE_NAMES: Record<View, string> = {
+  providers: "Codex",
+  mcp: "MCP",
+  skills: "Skills",
+  prompts: mt("提示词"),
+  sessions: mt("会话"),
+  auth: mt("授权中心"),
+  usage: mt("用量统计"),
+  apps: mt("应用"),
+  settings: mt("设置"),
+};
+
   const queryClient = useQueryClient();
   const [state, setState] = useState<AppState>(EMPTY);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -263,8 +265,6 @@ export function App() {
     [zoomInput, setZoomInput] = useState("100");
   const [keysIncluded, setKeysIncluded] = useState(false),
     [providerTab, setProviderTab] = useState<"list" | "current">("list");
-  const [modeView,setModeView]=useState<AppMode>('direct');
-  const [modeApplyRequest,setModeApplyRequest]=useState<{providerId:string;nonce:number}|null>(null);
   const [skillsMeta, setSkillsMeta] = useState<
     Record<string, { name: string; description: string }>
   >({});
@@ -307,7 +307,7 @@ export function App() {
     }
   };
   const openProviderEditor = (provider: Provider) =>
-    action("读取当前配置…", async () => {
+    action(mt("读取当前配置…"), async () => {
       setProviderShown(provider);
       setProviderBase(undefined);
       setProviderLoadNotice("");
@@ -327,13 +327,13 @@ export function App() {
           });
         } catch (e) {
           setProviderLoadNotice(
-            "无法读取当前 Codex 配置，下面显示保存的方案或上游默认模板：" +
+            mt("无法读取当前 Codex 配置，下面显示保存的方案或上游默认模板：") +
               message(e),
           );
         }
       } else {
         setProviderLoadNotice(
-          "尚未授权 Codex 目录，当前显示上游默认模板或保存的方案。连接目录后重新打开，将带入完整 config.toml（含 MCP、插件和项目设置）。",
+          mt("尚未授权 Codex 目录，当前显示上游默认模板或保存的方案。连接目录后重新打开，将带入完整 config.toml（含 MCP、插件和项目设置）。"),
         );
       }
       setProviderEditor(provider);
@@ -486,7 +486,7 @@ export function App() {
     session,
   ]);
   const authorize = () =>
-    action("等待系统目录授权…", async () => {
+    action(mt("等待系统目录授权…"), async () => {
       const next = await invoke<AppState>("chooseDirectory");
       setState(next);
       setSnapshot(null);
@@ -499,8 +499,8 @@ export function App() {
       setState(await initializeProviders(next, live));
       setNotice(
         next.directory?.isCodexProvider
-          ? "已授权 Codex 文档目录。可直接切换配置，完成后重启 Codex 生效。"
-          : "已授权普通 SAF 目录；对此目录的验证不代表已接通 Codex。",
+          ? mt("已授权 Codex 文档目录。可直接切换配置，完成后重启 Codex 生效。")
+          : mt("已授权普通 SAF 目录；对此目录的验证不代表已接通 Codex。"),
       );
     });
   const saveProviders = async (providers: Provider[]) =>
@@ -508,71 +508,57 @@ export function App() {
   const savePrompts = async (prompts: Prompt[]) =>
     setState(await invoke<AppState>("savePrompts", { prompts }));
   const applyProvider = (provider: Provider) =>
-    action("正在切换供应商…", async () => {
-      if (!state.directory) throw new Error("请先授权 Codex 目录。");
-      const currentMode=await invoke<AppModeView>("native",{command:"get_app_mode",payload:{}});
-      if(modeView==='direct'&&currentMode.mode!=='direct'){
-        setModeApplyRequest({providerId:provider.id,nonce:Date.now()});return;
-      }
-      if(modeView==='direct'&&currentMode.mode==='direct'&&providerNeedsRouting('codex',provider)){
-        setModeApplyRequest({providerId:provider.id,nonce:Date.now()});return;
-      }
-      if(modeView!=='direct'&&currentMode.mode==='direct'){
-        setModeApplyRequest({providerId:provider.id,nonce:Date.now()});return;
-      }
+    action(mt("正在切换供应商…"), async () => {
+      if (!state.directory) throw new Error(mt("请先授权 Codex 目录。"));
       const result = await invoke<{state: AppState}>("apply", {providerId: provider.id});
       setState(result.state);
       setSnapshot(null);
       window.dispatchEvent(new Event('provider-data-changed'));
-      setNotice("配置文件已保存。重启 Codex 后在新会话中确认服务商与模型。");
+      setNotice(mt("配置文件已保存。重启 Codex 后在新会话中确认服务商与模型。"));
     });
   const previewProvider = (provider: Provider) =>
-    action("读取上游切换预览…", async () => {
+    action(mt("读取上游切换预览…"), async () => {
       const view = await invoke<{settings:Provider["settingsConfig"]}>("native", {command:"get_provider_editor_view",payload:{provider}});
-      setDialog({title:"应用前预览",body:<pre className="code-view">{redactConfig(view.settings.config)}</pre>});
+      setDialog({title:mt("应用前预览"),body:<pre className="code-view">{redactConfig(view.settings.config)}</pre>});
     });
   const importFile = () =>
-    action("选择导入文件…", async () => {
+    action(mt("选择导入文件…"), async () => {
       const file = await invoke<{ text: string }>("importFile");
       const imported = importProviders(file.text);
       if (imported.providers.length + state.providers.length > 200)
-        throw new Error("导入后超过 200 套方案限制。");
+        throw new Error(mt("导入后超过 200 套方案限制。"));
       setDialog({
-        title: "导入供应商",
+        title: mt("导入供应商"),
         body: (
           <>
             <p>
-              添加 {imported.providers.map((p) => p.name).join("、")}
-              。已有方案保留。
-            </p>
+              {mt("添加")}{imported.providers.map((p) => p.name).join("、")}
+              {mt("。已有方案保留。")}</p>
             {imported.warnings.map((w, i) => (
               <p key={i}>{w}</p>
             ))}
           </>
         ),
-        label: "导入",
+        label: mt("导入"),
         confirm: async () => {
           await saveProviders([...state.providers, ...imported.providers]);
           setDialog(null);
-          setNotice("导入成功，请检查配置后应用。");
+          setNotice(mt("导入成功，请检查配置后应用。"));
         },
       });
     });
-  const importCurrent=()=>action('读取当前配置…',async()=>{
-    const provider=await invoke<Provider>('native',{command:'captureCurrent',payload:{name:'当前配置'}});
-    setProviderShown(provider);setProviderBase(undefined);setProviderLoadNotice('当前配置由上游读取，保存时按上游编辑器规则拆分。');setProviderEditor(provider);
+  const importCurrent=()=>action(mt("读取当前配置…"),async()=>{
+    const provider=await invoke<Provider>('native',{command:'captureCurrent',payload:{name:mt("当前配置")}});
+    setProviderShown(provider);setProviderBase(undefined);setProviderLoadNotice(mt("当前配置由上游读取，保存时按上游编辑器规则拆分。"));setProviderEditor(provider);
   });
   const restoreConfig = (id?: string) =>
     setDialog({
-      title: "恢复配置",
+      title: mt("恢复配置"),
       body: (
         <p>
-          恢复整个 config.toml，包括备份中的 MCP
-          和用户设置，并恢复新版备份中对应的 auth.json。先备份当前文件，再按上游写入流程恢复。
-          系统钥匙串仍由 Codex 管理；之后请重启 Codex。
-        </p>
+          {mt("恢复整个 config.toml，包括备份中的 MCP 和用户设置，并恢复新版备份中对应的 auth.json。先备份当前文件，再按上游写入流程恢复。 系统钥匙串仍由 Codex 管理；之后请重启 Codex。")}</p>
       ),
-      label: "备份当前并恢复",
+      label: mt("备份当前并恢复"),
       danger: true,
       confirm: async () => {
         const live = await invoke<{ revision: string }>("readRevision");
@@ -583,14 +569,14 @@ export function App() {
         setState(result.state);
         if (result.snapshot) setSnapshot(result.snapshot);
         setDialog(null);
-        setNotice("配置已恢复。请重启 Codex。");
+        setNotice(mt("配置已恢复。请重启 Codex。"));
       },
     });
   const restoreDocument = (id: string | undefined, path: string) =>
     setDialog({
-      title: "恢复文档",
-      body: <p>将恢复 {path} 的完整内容，恢复前备份当前版本。</p>,
-      label: "恢复",
+      title: mt("恢复文档"),
+      body: <p>{mt("将恢复")}{path} {mt("的完整内容，恢复前备份当前版本。")}</p>,
+      label: mt("恢复"),
       danger: true,
       confirm: async () => {
         const live = await invoke<{ hash: string }>("readDocumentRevision", {
@@ -605,14 +591,14 @@ export function App() {
         setState(await invoke<AppState>("bootstrap"));
         setPromptFile(null);
         setDialog(null);
-        setNotice("文档已恢复，请在 Codex 新会话中确认。");
+        setNotice(mt("文档已恢复，请在 Codex 新会话中确认。"));
       },
     });
   const saveMcp = async (
     name: string,
     value: Record<string, any> | undefined,
   ) => {
-    if (!snapshot) throw new Error("请先读取 config.toml。");
+    if (!snapshot) throw new Error(mt("请先读取 config.toml。"));
     const result = await invoke<{ state: AppState; snapshot?: Snapshot }>(
       "editMcp",
       { name, value: value ?? null },
@@ -620,35 +606,34 @@ export function App() {
     setState(result.state);
     if (result.snapshot) setSnapshot(result.snapshot);
     setMcpEditor(null);
-    setNotice("MCP 配置已保存。请重启 Codex 以重新加载服务。");
+    setNotice(mt("MCP 配置已保存。请重启 Codex 以重新加载服务。"));
   };
   const togglePrompt = (prompt: Prompt, enabled: boolean) => {
     if (!promptFile) {
-      setError("请先授权目录并读取 AGENTS.md。");
+      setError(mt("请先授权目录并读取 AGENTS.md。"));
       return;
     }
     setDialog({
-      title: enabled ? "启用提示词" : "停用提示词",
+      title: enabled ? mt("启用提示词") : mt("停用提示词"),
       body: (
         <p>
           {enabled
-            ? "将此提示词写入完整 AGENTS.md。现有文档先备份，可在设置 → 数据中恢复。"
-            : "将清空当前 AGENTS.md；清空前备份完整文档。"}
-          Codex 需要在新会话重新读取。
-        </p>
+            ? mt("将此提示词写入完整 AGENTS.md。现有文档先备份，可在设置 → 数据中恢复。")
+            : mt("将清空当前 AGENTS.md；清空前备份完整文档。")}
+          {mt("Codex 需要在新会话重新读取。")}</p>
       ),
-      label: enabled ? "备份并启用" : "备份并停用",
+      label: enabled ? mt("备份并启用") : mt("备份并停用"),
       confirm: async () => {
         const result = await invoke<{state:AppState}>("togglePrompt", {id:prompt.id,enabled});
         setState(result.state);
         setPromptFile(await invoke<TextDocument>("readDocument",{path:"AGENTS.md"}));
         setDialog(null);
-        setNotice("AGENTS.md 已保存。请新建 Codex 会话。");
+        setNotice(mt("AGENTS.md 已保存。请新建 Codex 会话。"));
       },
     });
   };
   const openSkill = (file: DocumentFile) =>
-    action("读取技能文档…", async () => {
+    action(mt("读取技能文档…"), async () => {
       const doc = await invoke<TextDocument>("readDocument", {
         path: file.path,
       });
@@ -666,7 +651,7 @@ export function App() {
       } catch {}
     });
   const importSkill = () =>
-    action("选择 SKILL.md…", async () => {
+    action(mt("选择 SKILL.md…"), async () => {
       const source = await invoke<{ text: string }>("importFile");
       const meta = skillMetadata(source.text);
       const folder =
@@ -683,21 +668,21 @@ export function App() {
       });
     });
   const openSession = (file: DocumentFile) =>
-    action("读取会话…", async () => {
+    action(mt("读取会话…"), async () => {
       const data = await invoke<SessionData>("readSession", {
         path: file.path,
       });
       setSession({ file, parsed: parseSession(data) });
     });
   const scanUsage = () =>
-    action("扫描会话用量…", async () => {
+    action(mt("扫描会话用量…"), async () => {
       const files = await invoke<Catalog>("catalog", { kind: "sessions" });
       const rows: SessionSummary[] = [];
       let errors = 0;
       // A single explicit scan stays bounded; other files remain available in Sessions.
       for (const [i, file] of files.files.slice(0, 50).entries()) {
         setBusyLabel(
-          "扫描用量 " + (i + 1) + " / " + Math.min(files.files.length, 50),
+          mt("扫描用量 ") + (i + 1) + " / " + Math.min(files.files.length, 50),
         );
         try {
           rows.push(
@@ -722,10 +707,10 @@ export function App() {
       setUsageScanned(true);
     });
   const setZoom = (value: number) =>
-    action("保存缩放…", async () => {
+    action(mt("保存缩放…"), async () => {
       if (!Number.isFinite(value) || value < 50 || value > 400) {
         setZoomInput(String(state.settings.zoom));
-        throw new Error("缩放范围为 50–400%。");
+        throw new Error(mt("缩放范围为 50–400%。"));
       }
       const next = await invoke<AppState>("settings", {
         ...state.settings,
@@ -762,15 +747,14 @@ export function App() {
   const grant = (
     <Empty
       icon={<FolderOpen size={28} />}
-      title="连接 Codex 配置目录"
+      title={mt("连接 Codex 配置目录")}
       action={
         <Button onClick={authorize} disabled={busy}>
-          <FolderOpen size={16} /> 选择目录
-        </Button>
+          <FolderOpen size={16} /> {mt("选择目录")}</Button>
       }
     >
       {picker?.message ??
-        "在系统文件选择器中选择 Codex → .codex，然后使用此文件夹。"}
+        mt("在系统文件选择器中选择 Codex → .codex，然后使用此文件夹。")}
     </Empty>
   );
   const currentPrompt = (state.prompts ?? []).find(
@@ -782,20 +766,20 @@ export function App() {
     view === "providers" ? (
       <>
         <More
-          label="供应商操作"
+          label={mt("供应商操作")}
           items={[
             {
-              label: "从当前配置导入",
+              label: mt("从当前配置导入"),
               disabled: !state.directory,
               onClick: importCurrent,
             },
-            { label: "导入方案文件", onClick: importFile },
-            { label: "连接目录", onClick: authorize },
+            { label: mt("导入方案文件"), onClick: importFile },
+            { label: mt("连接目录"), onClick: authorize },
           ]}
         />
         <Button
           size="icon"
-          aria-label="添加供应商"
+          aria-label={mt("添加供应商")}
           onClick={() => openProviderEditor(newProvider())}
         >
           <Plus size={18} />
@@ -804,7 +788,7 @@ export function App() {
     ) : view === "mcp" ? (
       <Button
         size="icon"
-        aria-label="添加 MCP"
+        aria-label={mt("添加 MCP")}
         disabled={!snapshot || busy}
         onClick={() =>
           setMcpEditor({
@@ -818,7 +802,7 @@ export function App() {
     ) : view === "prompts" ? (
       <Button
         size="icon"
-        aria-label="添加提示词"
+        aria-label={mt("添加提示词")}
         onClick={() =>
           setPromptEditor({
             draft: {
@@ -835,7 +819,7 @@ export function App() {
     ) : view === "skills" ? (
       <Button
         size="icon"
-        aria-label="导入技能"
+        aria-label={mt("导入技能")}
         disabled={!state.directory}
         onClick={importSkill}
       >
@@ -848,7 +832,7 @@ export function App() {
       {mobileNav && (
         <button
           className="sidebar-scrim"
-          aria-label="关闭导航"
+          aria-label={mt("关闭导航")}
           onClick={() => setMobileNav(false)}
         />
       )}
@@ -874,7 +858,7 @@ export function App() {
               className="mobile-menu"
               variant="quiet"
               size="icon"
-              aria-label="打开导航"
+              aria-label={mt("打开导航")}
               onClick={() => setMobileNav(true)}
             >
               <Menu size={19} />
@@ -887,17 +871,16 @@ export function App() {
               <Icon className="h-5 w-5" />
             ) : null
           }
-          title={session ? "会话" : PAGE_NAMES[view]}
-          subtitle={view === "providers" ? "供应商" : undefined}
+          title={session ? mt("会话") : PAGE_NAMES[view]}
+          subtitle={view === "providers" ? mt("供应商") : undefined}
           variant={view === "providers" ? "app" : "page"}
           actions={headerActions}
         />
         <main id="main-content" className="page-scroll" aria-busy={busy}>
-          {!ready && <p className="muted">正在读取本地数据…</p>}
+          {!ready && <p className="muted">{mt("正在读取本地数据…")}</p>}
           {!state.native && (
             <p className="preview-note">
-              浏览器预览 · 目录读写与加密保存需安装 APK
-            </p>
+              {mt("浏览器预览 · 目录读写与加密保存需安装 APK")}</p>
           )}
           {(error || configError) && (
             <div className="notice error" role="alert">
@@ -906,7 +889,7 @@ export function App() {
               <Button
                 variant="quiet"
                 size="icon"
-                aria-label="关闭提示"
+                aria-label={mt("关闭提示")}
                 onClick={() => setError("")}
               >
                 <X size={15} />
@@ -920,7 +903,7 @@ export function App() {
               <Button
                 variant="quiet"
                 size="icon"
-                aria-label="关闭通知"
+                aria-label={mt("关闭通知")}
                 onClick={() => setNotice("")}
               >
                 <X size={15} />
@@ -930,32 +913,30 @@ export function App() {
           {state.pendingRecovery && (
             <div className="notice warning">
               <AlertTriangle size={18} />
-              <span>上次操作尚未完成，可按上游规则补完。</span>
+              <span>{mt("上次操作尚未完成，可按上游规则补完。")}</span>
               <Button variant="neutral" onClick={() => restoreConfig()}>
-                恢复
-              </Button>
+                {mt("恢复")}</Button>
             </div>
           )}
           {view === "providers" && (
             <>
-              {state.directory&&<ModeControl providers={state.providers} onView={setModeView} onError={setError} onApplyRequest={modeApplyRequest} onChanged={async()=>{setState(await invoke<AppState>('bootstrap'));setSnapshot(null);setNotice('配置已按上游规则应用；客户端文件有变化时，重启 Codex 后加载。');}}/>}
               <div className="page-toolbar">
                 <SegmentedControl
-                  aria-label="供应商视图"
+                  aria-label={mt("供应商视图")}
                   value={providerTab}
                   onValueChange={setProviderTab}
                   items={[
-                    { value: "list", label: "供应商" },
-                    { value: "current", label: "当前配置" },
+                    { value: "list", label: mt("供应商") },
+                    { value: "current", label: mt("当前配置") },
                   ]}
                 />
                 <Button
                   variant="quiet"
                   size="icon"
-                  aria-label="刷新当前配置"
+                  aria-label={mt("刷新当前配置")}
                   disabled={!state.directory || busy}
                   onClick={() =>
-                    action("读取配置…", async () => {
+                    action(mt("读取配置…"), async () => {
                       await refresh();
                     })
                   }
@@ -966,42 +947,21 @@ export function App() {
               {!state.directory ? (
                 <div className="connection-row">
                   <FolderOpen size={17} />
-                  <span>尚未连接 Codex 目录</span>
+                  <span>{mt("尚未连接 Codex 目录")}</span>
                   <Button variant="neutral" size="compact" onClick={authorize}>
-                    连接
+                    {mt("连接")}
                   </Button>
                 </div>
-              ) : (
-                <div className="connection-row">
-                  <span className="status-dot" />
-                  <span>
-                    {state.directory.name}
-                    <small>
-                      {state.directory.isCodexProvider
-                        ? "Codex 文档提供方"
-                        : "普通 / 测试 SAF 目录"}
-                    </small>
-                  </span>
-                  <Button
-                    variant="quiet"
-                    size="icon"
-                    aria-label="查看目录授权"
-                    onClick={() => {
-                      navigate("settings");
-                      setSection("appConfig");
-                    }}
-                  >
-                    <ChevronRight size={16} />
-                  </Button>
-                </div>
-              )}
+              ) : null}
               {providerTab === "list" ? (
-                <>
+                <ModeControl key={state.directory?.uri??'unconnected'} connected={!!state.directory} currentId={state.currentProviderId} providers={state.providers} onError={setError} onDirect={applyProvider}
+                  onChanged={async()=>{setState(await invoke<AppState>('bootstrap'));setSnapshot(null);setNotice(mt('配置已按上游规则应用；客户端文件有变化时，重启 Codex 后加载。'));}}>
+                  {(sections,activeId,locked)=><>
                   <div className="search">
                     <Search size={16} />
                     <input
-                      aria-label="搜索供应商"
-                      placeholder="搜索供应商…"
+                      aria-label={mt("搜索供应商")}
+                      placeholder={mt("搜索供应商…")}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
@@ -1010,7 +970,7 @@ export function App() {
                     <Empty
                       icon={<AppGlyph size={32} />}
                       title={
-                        query ? "没有匹配的供应商" : "添加你的第一个供应商"
+                        query ? mt("没有匹配的供应商") : mt("添加你的第一个供应商")
                       }
                       action={
                         !query ? (
@@ -1019,114 +979,47 @@ export function App() {
                             onClick={() => openProviderEditor(newProvider())}
                           >
                             <Plus size={16} />
-                            添加供应商
+                            {mt("添加供应商")}
                           </Button>
                         ) : undefined
                       }
                     >
-                      管理服务地址、API Key 和模型，在保存的配置间切换。
+                      {mt("管理服务地址、API Key 和模型，在保存的配置间切换。")}
                     </Empty>
                   ) : (
-                    <div className="provider-list">
-                      {filtered.map((provider) => {
-                        const values = formValues(provider);
-                        const isCurrent =
-                          state.currentProviderId === provider.id;
-                        return (
-                          <article
-                            className={
-                              "provider-row " +
-                              (isCurrent ? "current" : "")
-                            }
-                            key={provider.id}
-                          >
-                            <div className="provider-identity">
-                              <ProviderIconBox
-                                icon={provider.icon?.trim() || undefined}
-                                name={provider.name}
-                                color={provider.iconColor}
-                                className="bg-surface text-fg-1"
-                                fallbackClassName="bg-transparent text-fg-2"
-                              />
-                              <div className="min-w-0">
-                                <div className="row-title">
-                                  <strong>{provider.name}</strong>
-                                  {isCurrent && (
-                                    <span className="badge success">
-                                      当前方案
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="truncate muted">
-                                  {values.baseUrl || "Codex 官方登录"}
-                                </p>
-                                <div className="row-meta">
-                                  <span>{values.model || "默认模型"}</span>
-                                  <span>
-                                    {provider.authKind === "apiKey"
-                                      ? "API Key"
-                                      : provider.authKind === "official"
-                                        ? "官方"
-                                        : "自定义认证"}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="row-actions">
-                              <Button
-                                variant="neutral"
-                                size="compact"
-                                disabled={
-                                  busy ||
-                                  !state.directory ||
-                                  !!configError ||
-                                  state.pendingRecovery
-                                }
-                                onClick={() => applyProvider(provider)}
-                              >
-                                {isCurrent ? <Check size={14} /> : null}
-                                {isCurrent ? "已启用" : "启用"}
-                              </Button>
-                              <Button
-                                variant="quiet"
-                                size="icon"
-                                aria-label={"编辑 " + provider.name}
-                                disabled={busy}
-                                onClick={() => openProviderEditor(provider)}
-                              >
-                                <Pencil size={15} />
-                              </Button>
+                    <ProviderRows providers={filtered} sections={sections} activeId={activeId}
+                      disabled={busy||locked||!!configError||state.pendingRecovery} onEdit={openProviderEditor}
+                      menu={(provider,card)=>
                               <More
-                                label={provider.name + " 更多操作"}
+                                label={mt("{{name}} 更多操作",{name:provider.name})}
                                 items={[
-                                  {
-                                    label: "预览修改",
+                                  ...card.menuItems?.map(item=>({label:item.label,disabled:locked||busy||!!item.disabledReason||!!configError||state.pendingRecovery,onClick:item.onSelect}))??[],
+                                  { label: mt("预览修改"),
                                     disabled: !state.directory,
                                     onClick: () => previewProvider(provider),
                                   },
                                   {
-                                    label: "复制配置",
+                                    label: mt("复制配置"),
                                     onClick: () => {
                                       openProviderEditor({
                                         ...structuredClone(provider),
                                         id: crypto.randomUUID(),
-                                        name: provider.name + " 副本",
+                                        name: mt("{{name}} 副本",{name:provider.name}),
                                       });
                                     },
                                   },
                                   {
-                                    label: "删除方案",
+                                    label: mt("删除方案"),disabled:busy||!!card.deleteDisabledReason,
                                     danger: true,
                                     onClick: () =>
                                       setDialog({
-                                        title: "删除供应商",
+                                        title: mt("删除供应商"),
                                         body: (
                                           <p>
-                                            删除本地方案“{provider.name}”。当前
-                                            Codex 配置仍保留。
+                                            {mt("删除本地方案“{{name}}”。当前 Codex 配置仍保留。",{name:provider.name})}
                                           </p>
                                         ),
-                                        label: "删除",
+                                        label: mt("删除"),
                                         danger: true,
                                         confirm: async () => {
                                           await saveProviders(
@@ -1140,13 +1033,10 @@ export function App() {
                                   },
                                 ]}
                               />
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
+                      }/>
                   )}
-                </>
+                </>}
+                </ModeControl>
               ) : !state.directory ? (
                 grant
               ) : (
@@ -1205,34 +1095,33 @@ export function App() {
               ) : (
                 <>
                   <div className="page-toolbar">
-                    <span className="muted">Codex · {mcps.length} 个服务</span>
+                    <span className="muted">Codex · {mcps.length} {mt("个服务")}</span>
                     <Button
                       variant="neutral"
                       disabled={!snapshot || busy}
                       onClick={() =>
-                        action("导入 MCP…", async () => {
+                        action(mt("导入 MCP…"), async () => {
                           const file = await invoke<{ text: string }>(
                             "importFile",
                           );
                           const entries = parseMcpImport(file.text);
-                          if (!snapshot) throw new Error("请刷新配置。");
+                          if (!snapshot) throw new Error(mt("请刷新配置。"));
                           for (const [name, value] of entries) {
                             if (mcps.some(([key]) => key === name))
                               throw new Error(
-                                "MCP 名称已存在：" +
+                                mt("MCP 名称已存在：") +
                                   name +
-                                  "。请通过编辑修改，以免覆盖内置服务。",
+                                  mt("。请通过编辑修改，以免覆盖内置服务。"),
                               );
                           }
                           setDialog({
-                            title: "导入 MCP",
+                            title: mt("导入 MCP"),
                             body: (
                               <p>
-                                新增 {entries.map(([name]) => name).join("、")}
-                                ，保留所有已存在服务。
-                              </p>
+                                {mt("新增")}{entries.map(([name]) => name).join("、")}
+                                {mt("，保留所有已存在服务。")}</p>
                             ),
-                            label: "导入",
+                            label: mt("导入"),
                             confirm: async () => {
                               const result = await invoke<{
                                 state: AppState;
@@ -1243,21 +1132,20 @@ export function App() {
                               setState(result.state);
                               if (result.snapshot) setSnapshot(result.snapshot);
                               setDialog(null);
-                              setNotice("MCP 已导入，请重启 Codex。");
+                              setNotice(mt("MCP 已导入，请重启 Codex。"));
                             },
                           });
                         })
                       }
                     >
                       <Upload size={15} />
-                      导入
-                    </Button>
+                      {mt("导入")}</Button>
                     <Button
                       variant="quiet"
                       size="icon"
-                      aria-label="刷新 MCP"
+                      aria-label={mt("刷新 MCP")}
                       onClick={() =>
-                        action("读取 MCP…", async () => {
+                        action(mt("读取 MCP…"), async () => {
                           await refresh();
                         })
                       }
@@ -1281,19 +1169,19 @@ export function App() {
                           </div>
                           <Switch
                             checked={config.enabled !== false}
-                            aria-label={"启用 " + name}
+                            aria-label={mt("启用 ") + name}
                             disabled={busy}
                             onCheckedChange={(checked) =>
-                              action("更新 MCP…", () =>
+                              action(mt("更新 MCP…"), () =>
                                 saveMcp(name, { ...config, enabled: checked }),
                               )
                             }
                           />
                           <More
-                            label={name + " 操作"}
+                            label={name + mt(" 操作")}
                             items={[
                               {
-                                label: "编辑",
+                                label: mt("编辑"),
                                 onClick: () =>
                                   setMcpEditor({
                                     original: name,
@@ -1302,18 +1190,16 @@ export function App() {
                                   }),
                               },
                               {
-                                label: "删除",
+                                label: mt("删除"),
                                 danger: true,
                                 onClick: () =>
                                   setDialog({
-                                    title: "删除 MCP",
+                                    title: mt("删除 MCP"),
                                     body: (
                                       <p>
-                                        从 config.toml 删除 {name}，可能影响
-                                        Codex 的工具能力。操作前自动备份。
-                                      </p>
+                                        {mt("从 config.toml 删除")}{name}{mt("，可能影响 Codex 的工具能力。操作前自动备份。")}</p>
                                     ),
-                                    label: "删除",
+                                    label: mt("删除"),
                                     danger: true,
                                     confirm: async () => {
                                       await saveMcp(name, undefined);
@@ -1327,15 +1213,11 @@ export function App() {
                       ))}
                     </div>
                   ) : (
-                    <Empty icon={<Server size={28} />} title="尚无 MCP 服务">
-                      添加 stdio 或 HTTP 服务。命令由 Codex 环境执行。
-                    </Empty>
+                    <Empty icon={<Server size={28} />} title={mt("尚无 MCP 服务")}>
+                      {mt("添加 stdio 或 HTTP 服务。命令由 Codex 环境执行。")}</Empty>
                   )}
                   <p className="page-note">
-                    显示授权目录中的完整 MCP
-                    列表；编辑某项时保留其他服务、模型和用户设置。OAuth 授权须在
-                    Codex 内完成。
-                  </p>
+                    {mt("显示授权目录中的完整 MCP 列表；编辑某项时保留其他服务、模型和用户设置。OAuth 授权须在 Codex 内完成。")}</p>
                 </>
               )}
             </>
@@ -1348,12 +1230,12 @@ export function App() {
                   variant="neutral"
                   disabled={busy}
                   onClick={() =>
-                    action("导入提示词…", async () => {
+                    action(mt("导入提示词…"), async () => {
                       const file = await invoke<{ text: string }>("importFile");
                       setPromptEditor({
                         draft: {
                           id: crypto.randomUUID(),
-                          name: "导入的提示词",
+                          name: mt("导入的提示词"),
                           content: file.text,
                           updatedAt: Date.now(),
                         },
@@ -1362,28 +1244,26 @@ export function App() {
                   }
                 >
                   <Upload size={15} />
-                  导入
-                </Button>
+                  {mt("导入")}</Button>
               </div>
               {!state.directory && (
                 <div className="connection-row">
                   <FolderOpen size={16} />
-                  <span>连接目录后可启用提示词</span>
+                  <span>{mt("连接目录后可启用提示词")}</span>
                   <Button variant="neutral" size="compact" onClick={authorize}>
-                    连接
-                  </Button>
+                    {mt("连接")}</Button>
                 </div>
               )}
               {state.directory && (
-                <Panel title="当前提示词">
+                <Panel title={mt("当前提示词")}>
                   <p>
                     {promptFile
                       ? currentPrompt
                         ? currentPrompt.name
                         : promptFile.text
-                          ? "外部 / 自定义 AGENTS.md"
-                          : "尚未写入提示词"
-                      : "正在读取 AGENTS.md…"}
+                          ? mt("外部 / 自定义 AGENTS.md")
+                          : mt("尚未写入提示词")
+                      : mt("正在读取 AGENTS.md…")}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -1391,17 +1271,16 @@ export function App() {
                       disabled={!promptFile}
                       onClick={() =>
                         setDialog({
-                          title: "当前 AGENTS.md",
+                          title: mt("当前 AGENTS.md"),
                           body: (
                             <pre className="code-view">
-                              {promptFile?.text ?? "文件不存在"}
+                              {promptFile?.text ?? mt("文件不存在")}
                             </pre>
                           ),
                         })
                       }
                     >
-                      查看
-                    </Button>
+                      {mt("查看")}</Button>
                     <Button
                       variant="neutral"
                       disabled={!promptFile?.text}
@@ -1409,21 +1288,20 @@ export function App() {
                         setPromptEditor({
                           draft: {
                             id: crypto.randomUUID(),
-                            name: "从当前导入",
+                            name: mt("从当前导入"),
                             content: promptFile?.text ?? "",
                             updatedAt: Date.now(),
                           },
                         })
                       }
                     >
-                      保存到提示库
-                    </Button>
+                      {mt("保存到提示库")}</Button>
                     <Button
                       variant="quiet"
                       size="icon"
-                      aria-label="刷新提示词"
+                      aria-label={mt("刷新提示词")}
                       onClick={() =>
-                        action("读取 AGENTS.md…", async () =>
+                        action(mt("读取 AGENTS.md…"), async () =>
                           setPromptFile(
                             await invoke("readDocument", { path: "AGENTS.md" }),
                           ),
@@ -1458,9 +1336,9 @@ export function App() {
                       }
                       onDelete={() =>
                         setDialog({
-                          title: "删除提示词",
-                          body: <p>删除本地提示词“{prompt.name}”。</p>,
-                          label: "删除",
+                          title: mt("删除提示词"),
+                          body: <p>{mt("删除本地提示词“")}{prompt.name}”。</p>,
+                          label: mt("删除"),
                           danger: true,
                           confirm: async () => {
                             await savePrompts(
@@ -1473,15 +1351,14 @@ export function App() {
                         })
                       }
                       deleteBlockedReason={
-                        currentPrompt?.id === prompt.id ? "请先停用" : undefined
+                        currentPrompt?.id === prompt.id ? mt("请先停用") : undefined
                       }
                     />
                   ))}
                 </ul>
               ) : (
-                <Empty icon={<BookOpen size={28} />} title="添加你的提示词">
-                  在多套 AGENTS.md 提示词之间切换，原文档可从备份恢复。
-                </Empty>
+                <Empty icon={<BookOpen size={28} />} title={mt("添加你的提示词")}>
+                  {mt("在多套 AGENTS.md 提示词之间切换，原文档可从备份恢复。")}</Empty>
               )}
             </>
           )}
@@ -1492,14 +1369,14 @@ export function App() {
               ) : (
                 <>
                   <div className="page-toolbar">
-                    <span className="muted">已安装 · Codex</span>
+                    <span className="muted">{mt("已安装 · Codex")}</span>
                     <Button
                       variant="quiet"
                       size="icon"
-                      aria-label="刷新技能"
+                      aria-label={mt("刷新技能")}
                       disabled={busy}
                       onClick={() =>
-                        action("扫描技能…", async () =>
+                        action(mt("扫描技能…"), async () =>
                           setCatalog(
                             await invoke("catalog", { kind: "skills" }),
                           ),
@@ -1511,8 +1388,7 @@ export function App() {
                   </div>
                   {catalog?.truncated && (
                     <p className="inline-warning">
-                      目录扫描达到数量或深度上限，仅展示部分技能。
-                    </p>
+                      {mt("目录扫描达到数量或深度上限，仅展示部分技能。")}</p>
                   )}
                   {catalog?.files.length ? (
                     <div className="list-panel">
@@ -1534,8 +1410,8 @@ export function App() {
                           </div>
                           <span className="badge">
                             {file.path.includes("/.system/")
-                              ? "内置"
-                              : "已安装"}
+                              ? mt("内置")
+                              : mt("已安装")}
                           </span>
                           <ChevronRight size={16} />
                         </button>
@@ -1544,15 +1420,12 @@ export function App() {
                   ) : (
                     <Empty
                       icon={<SkillsIcon size={28} />}
-                      title={catalog ? "尚无技能" : "正在扫描技能…"}
+                      title={catalog ? mt("尚无技能") : mt("正在扫描技能…")}
                     >
-                      通过右上角导入 SKILL.md。已安装技能的附属文件会保留。
-                    </Empty>
+                      {mt("通过右上角导入 SKILL.md。已安装技能的附属文件会保留。")}</Empty>
                   )}
                   <p className="page-note">
-                    本版支持目录浏览、用户 SKILL.md 编辑和单文档导入。包含脚本 /
-                    资源的技能包需由 Codex 安装；内置技能只读。
-                  </p>
+                    {mt("本版支持目录浏览、用户 SKILL.md 编辑和单文档导入。包含脚本 / 资源的技能包需由 Codex 安装；内置技能只读。")}</p>
                 </>
               )}
             </>
@@ -1567,14 +1440,14 @@ export function App() {
           {view === "auth" && (
             <>
               <div className="page-toolbar">
-                <span className="muted">Codex 认证与服务商密钥</span>
+                <span className="muted">{mt("Codex 认证与服务商密钥")}</span>
                 <Button
                   variant="quiet"
                   size="icon"
-                  aria-label="刷新认证状态"
+                  aria-label={mt("刷新认证状态")}
                   disabled={!state.directory}
                   onClick={() =>
-                    action("读取认证状态…", async () => {
+                    action(mt("读取认证状态…"), async () => {
                       await refresh();
                     })
                   }
@@ -1582,67 +1455,60 @@ export function App() {
                   <RefreshCw size={16} />
                 </Button>
               </div>
-              <Panel title="Codex 官方登录">
+              <Panel title={mt("Codex 官方登录")}>
                 <CodexOAuthSection showAccountQuota />
                 <dl className="details">
                   <div>
-                    <dt>目录状态</dt>
-                    <dd>{snapshot ? "已读取" : "尚未读取"}</dd>
+                    <dt>{mt("目录状态")}</dt>
+                    <dd>{snapshot ? mt("已读取") : mt("尚未读取")}</dd>
                   </div>
                   <div>
-                    <dt>凭据存储</dt>
-                    <dd>{summary?.auth.mode ?? "未知"}</dd>
+                    <dt>{mt("凭据存储")}</dt>
+                    <dd>{summary?.auth.mode ?? mt("未知")}</dd>
                   </div>
                   <div>
-                    <dt>当前认证</dt>
+                    <dt>{mt("当前认证")}</dt>
                     <dd>
                       {summary?.hasBearer
-                        ? "服务商 Bearer Token"
+                        ? mt("服务商 Bearer Token")
                         : summary?.custom
-                          ? "自定义服务商"
-                          : "需在 Codex 确认"}
+                          ? mt("自定义服务商")
+                          : mt("需在 Codex 确认")}
                     </dd>
                   </div>
                 </dl>
                 <p className="muted">
                   {summary?.auth.state ??
-                    "授权 .codex 目录后读取配置与 auth.json 的结构。"}
+                    mt("授权 .codex 目录后读取配置与 auth.json 的结构。")}
                 </p>
                 <p className="inline-info">
-                  授权中心沿用上游托管账号登录、刷新和绑定。目录授权无法读取 Codex 宿主的钥匙串；通过文件或托管账号切换后，请重启 Codex 加载。
-                </p>
+                  {mt("授权中心沿用上游托管账号登录、刷新和绑定。目录授权无法读取 Codex 宿主的钥匙串；通过文件或托管账号切换后，请重启 Codex 加载。")}</p>
                 <Button
                   variant="neutral"
                   onClick={() =>
-                    action("打开 Codex…", async () => {
+                    action(mt("打开 Codex…"), async () => {
                       await invoke("openCodex");
                     })
                   }
                 >
-                  在 Codex 中管理登录
-                </Button>
+                  {mt("在 Codex 中管理登录")}</Button>
               </Panel>
-              <Panel title="服务商密钥">
+              <Panel title={mt("服务商密钥")}>
                 <p>
-                  本地保存{" "}
+                  {mt("本地保存")}{" "}
                   {
                     state.providers.filter((p) => p.authKind === "apiKey")
                       .length
                   }{" "}
-                  套 API Key 方案。
-                </p>
+                  {mt("套 API Key 方案。")}</p>
                 <p className="muted">
-                  供应商与托管账号采用上游存储格式，保存在 CC Switch 私有目录。可在供应商编辑器中查看和修改。
-                </p>
+                  {mt("供应商与托管账号采用上游存储格式，保存在 CC Switch 私有目录。可在供应商编辑器中查看和修改。")}</p>
                 <Button variant="neutral" onClick={() => navigate("providers")}>
-                  管理供应商
-                </Button>
+                  {mt("管理供应商")}</Button>
               </Panel>
-              <Panel title="MCP 授权">
+              <Panel title={mt("MCP 授权")}>
                 <p className="muted">
-                  本版可管理 MCP 配置。MCP OAuth 登录、注销和令牌状态需要在
-                  Codex 授权中心中完成。
-                </p>
+                  {mt("本版可管理 MCP 配置。MCP OAuth 登录、注销和令牌状态需要在 Codex 授权中心中完成。")}</p>
               </Panel>
             </>
           )}
@@ -1660,13 +1526,13 @@ export function App() {
             <>
               {section === "general" && (
                 <>
-                  <Panel title="界面缩放">
-                    <p className="muted">默认 100%，左右按钮每次调整 10%。</p>
+                  <Panel title={mt("界面缩放")}>
+                    <p className="muted">{mt("默认 100%，左右按钮每次调整 10%。")}</p>
                     <div className="zoom-control">
                       <Button
                         variant="neutral"
                         size="icon"
-                        aria-label="缩小 10%"
+                        aria-label={mt("缩小 10%")}
                         disabled={busy || state.settings.zoom <= 50}
                         onClick={() => setZoom(state.settings.zoom - 10)}
                       >
@@ -1676,7 +1542,7 @@ export function App() {
                         <input
                           type="number"
                           inputMode="numeric"
-                          aria-label="缩放百分比"
+                          aria-label={mt("缩放百分比")}
                           min={50}
                           max={400}
                           value={zoomInput}
@@ -1696,7 +1562,7 @@ export function App() {
                       <Button
                         variant="neutral"
                         size="icon"
-                        aria-label="放大 10%"
+                        aria-label={mt("放大 10%")}
                         disabled={busy || state.settings.zoom >= 400}
                         onClick={() => setZoom(state.settings.zoom + 10)}
                       >
@@ -1708,20 +1574,19 @@ export function App() {
                       onClick={() => setZoom(100)}
                       disabled={busy}
                     >
-                      恢复 100%
-                    </Button>
+                      {mt("恢复 100%")}</Button>
                   </Panel>
-                  <Panel title="外观">
+                  <Panel title={mt("外观")}>
                     <SegmentedControl
-                      aria-label="外观"
+                      aria-label={mt("外观")}
                       value={state.settings.theme}
                       items={[
-                        { value: "light", label: "浅色", icon: Sun },
-                        { value: "dark", label: "深色", icon: Moon },
-                        { value: "system", label: "系统", icon: Smartphone },
+                        { value: "light", label: mt("浅色"), icon: Sun },
+                        { value: "dark", label: mt("深色"), icon: Moon },
+                        { value: "system", label: mt("系统"), icon: Smartphone },
                       ]}
                       onValueChange={(theme) =>
-                        action("保存外观…", async () =>
+                        action(mt("保存外观…"), async () =>
                           setState(
                             await invoke("settings", {
                               ...state.settings,
@@ -1731,41 +1596,44 @@ export function App() {
                         )
                       }
                     />
-                    <p className="mt-4">
-                      语言{" "}
-                      <span className="float-right text-fg-2">简体中文</span>
-                    </p>
+                    <label className="field mt-4" htmlFor="interface-language">
+                      <span>{mt("语言")}</span>
+                      <select id="interface-language" value={i18n.language} disabled={busy}
+                        onChange={event => { void changeLanguage(event.target.value); }}>
+                        {LANGUAGES.map(language => <option key={language.id} value={language.id} lang={language.id === "zh" ? "zh-CN" : language.id}>{language.label}</option>)}
+                      </select>
+                    </label>
                   </Panel>
                 </>
               )}
               {section === "appConfig" && (
                 <>
-                  <Panel title="Codex 配置目录">
+                  <Panel title={mt("Codex 配置目录")}>
                     <p className="muted">{picker?.message}</p>
                     <dl className="details">
                       <div>
-                        <dt>系统 DocumentsUI</dt>
-                        <dd>{picker?.pickerAvailable ? "可用" : "未检测到"}</dd>
+                        <dt>{mt("系统 DocumentsUI")}</dt>
+                        <dd>{picker?.pickerAvailable ? mt("可用") : mt("未检测到")}</dd>
                       </div>
                       <div>
-                        <dt>Codex 文档提供方</dt>
+                        <dt>{mt("Codex 文档提供方")}</dt>
                         <dd>
                           {picker?.codexProviderInstalled
-                            ? "已安装"
-                            : "未检测到"}
+                            ? mt("已安装")
+                            : mt("未检测到")}
                         </dd>
                       </div>
                       <div>
-                        <dt>当前目录</dt>
-                        <dd>{state.directory?.name ?? "未选择"}</dd>
+                        <dt>{mt("当前目录")}</dt>
+                        <dd>{state.directory?.name ?? mt("未选择")}</dd>
                       </div>
                     </dl>
                     {state.directory && (
                       <p className="muted break-word">
                         {state.directory.authority} ·{" "}
                         {state.directory.isCodexProvider
-                          ? "Codex 目录"
-                          : "普通 / 测试 SAF 目录"}
+                          ? mt("Codex 目录")
+                          : mt("普通 / 测试 SAF 目录")}
                       </p>
                     )}
                     <Button
@@ -1774,29 +1642,26 @@ export function App() {
                       onClick={authorize}
                     >
                       <FolderOpen size={16} />
-                      {state.directory ? "重新选择目录" : "选择目录"}
+                      {state.directory ? mt("重新选择目录") : mt("选择目录")}
                     </Button>
                     <Button
                       variant="quiet"
                       disabled={busy}
                       onClick={() =>
-                        action("检测提供方…", async () =>
+                        action(mt("检测提供方…"), async () =>
                           setPicker(await invoke("providerStatus")),
                         )
                       }
                     >
-                      重新检测
-                    </Button>
+                      {mt("重新检测")}</Button>
                     <p className="page-note">
-                      打开系统文件侧栏 → 选择 Codex → .codex →
-                      使用此文件夹。请勿选择 .codex 下的子目录。
-                    </p>
+                      {mt("打开系统文件侧栏 → 选择 Codex → .codex → 使用此文件夹。请勿选择 .codex 下的子目录。")}</p>
                   </Panel>
                   {state.directory && (
                     <Button
                       variant="quiet"
                       onClick={() =>
-                        action("解除授权…", async () => {
+                        action(mt("解除授权…"), async () => {
                           setState(await invoke("releaseDirectory"));
                           setSnapshot(null);
                           setPromptFile(null);
@@ -1806,35 +1671,32 @@ export function App() {
                         })
                       }
                     >
-                      解除目录授权
-                    </Button>
+                      {mt("解除目录授权")}</Button>
                   )}
                 </>
               )}
               {section === "data" && (
                 <>
-                  <Panel title="导入与导出">
+                  <Panel title={mt("导入与导出")}>
                     <Button
                       variant="neutral"
                       disabled={busy}
                       onClick={importFile}
                     >
                       <Upload size={15} />
-                      导入供应商
-                    </Button>
+                      {mt("导入供应商")}</Button>
                     <label className="checkbox-row">
                       <input
                         type="checkbox"
                         checked={keysIncluded}
                         onChange={(e) => setKeysIncluded(e.target.checked)}
                       />
-                      导出包含 API Key（明文）
-                    </label>
+                      {mt("导出包含 API Key（明文）")}</label>
                     <Button
                       variant="neutral"
                       disabled={busy || !state.providers.length}
                       onClick={() =>
-                        action("导出供应商…", async () => {
+                        action(mt("导出供应商…"), async () => {
                           await invoke("exportFile", {
                             text: exportProviders(
                               state.providers,
@@ -1842,20 +1704,19 @@ export function App() {
                             ),
                           });
                           setNotice(
-                            "方案已导出。" +
+                            mt("方案已导出。") +
                               (keysIncluded
-                                ? "文件含明文密钥，请妥善保管。"
+                                ? mt("文件含明文密钥，请妥善保管。")
                                 : ""),
                           );
                         })
                       }
                     >
                       <Download size={15} />
-                      导出供应商
-                    </Button>
+                      {mt("导出供应商")}</Button>
                   </Panel>
-                  <Panel title="配置备份 · 最近 10 次">
-                    <p className="muted">备份绑定授权目录，在本机加密保存。</p>
+                  <Panel title={mt("配置备份 · 最近 10 次")}>
+                    <p className="muted">{mt("备份绑定授权目录，在本机加密保存。")}</p>
                     {state.backups.length ? (
                       state.backups.map((backup) => (
                         <div className="list-row" key={backup.id}>
@@ -1871,24 +1732,22 @@ export function App() {
                             }
                             onClick={() => restoreConfig(backup.id)}
                           >
-                            恢复
-                          </Button>
+                            {mt("恢复")}</Button>
                         </div>
                       ))
                     ) : (
-                      <p className="muted">尚无备份。</p>
+                      <p className="muted">{mt("尚无备份。")}</p>
                     )}
                   </Panel>
-                  <Panel title="提示词 / 技能备份 · 最近 10 次">
+                  <Panel title={mt("提示词 / 技能备份 · 最近 10 次")}>
                     {(state.pendingDocuments ?? []).map((path) => (
                       <div className="notice warning" key={path}>
-                        <span>{path} 写入未确认</span>
+                        <span>{path} {mt("写入未确认")}</span>
                         <Button
                           variant="neutral"
                           onClick={() => restoreDocument(undefined, path)}
                         >
-                          恢复
-                        </Button>
+                          {mt("恢复")}</Button>
                       </div>
                     ))}
                     {(state.documentBackups ?? []).map((backup) => (
@@ -1907,12 +1766,11 @@ export function App() {
                             restoreDocument(backup.id, backup.path)
                           }
                         >
-                          恢复
-                        </Button>
+                          {mt("恢复")}</Button>
                       </div>
                     ))}
                     {!state.documentBackups?.length && (
-                      <p className="muted">尚无文档备份。</p>
+                      <p className="muted">{mt("尚无文档备份。")}</p>
                     )}
                   </Panel>
                 </>
@@ -1927,14 +1785,12 @@ export function App() {
                     </div>
                   </div>
                   <p className="muted">
-                    复用上游侧栏、页头、提示词行、控件、样式和图标。通过原生 SAF
-                    接口访问配置目录。
-                  </p>
+                    {mt("复用上游侧栏、页头、提示词行、控件、样式和图标。通过原生 SAF 接口访问配置目录。")}</p>
                   <Button
                     variant="neutral"
                     onClick={() =>
                       setDialog({
-                        title: "开源许可",
+                        title: mt("开源许可"),
                         body: (
                           <pre className="license-text">
                             {thirdPartyNotices}
@@ -1943,8 +1799,7 @@ export function App() {
                       })
                     }
                   >
-                    开源许可与版权
-                  </Button>
+                    {mt("开源许可与版权")}</Button>
                   <p className="page-note">
                     CC Switch © 2025 Jason Young · MIT License
                   </p>
@@ -1971,9 +1826,9 @@ export function App() {
           busy={busy}
           saveError={error}
           onSave={(provider, editor) =>
-            action("保存供应商…", async () => {
+            action(mt("保存供应商…"), async () => {
               if (editor && state.directory?.uri !== editor.base.snapshot.directory.uri)
-                throw new Error("授权目录已改变，请重新打开编辑器。");
+                throw new Error(mt("授权目录已改变，请重新打开编辑器。"));
               const result = await invoke<{state:AppState}>("saveProvider", {
                 provider,
                 editor: editor ? {
@@ -1985,21 +1840,21 @@ export function App() {
               setState(result.state);
               setSnapshot(null);
               setProviderEditor(null);
-              setNotice("供应商已保存。当前方案的设置按上游规则写入；需要时重启 Codex 加载。");
+              setNotice(mt("供应商已保存。当前方案的设置按上游规则写入；需要时重启 Codex 加载。"));
             })
           }
         />
       )}
       {mcpEditor && (
         <Modal
-          title={mcpEditor.original ? "编辑 MCP" : "添加 MCP"}
+          title={mcpEditor.original ? mt("编辑 MCP") : mt("添加 MCP")}
           busy={busy}
           onClose={() => setMcpEditor(null)}
         >
           <div className="modal-body">
             {error && <p className="inline-warning">{error}</p>}
             <label className="field">
-              <span>名称</span>
+              <span>{mt("名称")}</span>
               <input
                 disabled={!!mcpEditor.original}
                 value={mcpEditor.name}
@@ -2021,9 +1876,7 @@ export function App() {
                 }
               />
               <small>
-                支持 command / args / env 或 url / http_headers，以及 Codex
-                支持的附加参数。命令在 Codex 环境执行。
-              </small>
+                {mt("支持 command / args / env 或 url / http_headers，以及 Codex 支持的附加参数。命令在 Codex 环境执行。")}</small>
             </label>
           </div>
           <footer className="modal-footer">
@@ -2032,42 +1885,40 @@ export function App() {
               disabled={busy}
               onClick={() => setMcpEditor(null)}
             >
-              取消
-            </Button>
+              {mt("取消")}</Button>
             <Button
               disabled={busy}
               onClick={() =>
-                action("保存 MCP…", async () => {
+                action(mt("保存 MCP…"), async () => {
                   if (
                     !mcpEditor.original &&
                     mcps.some(([name]) => name === mcpEditor.name)
                   )
-                    throw new Error("该 MCP 名称已存在，请编辑原服务。");
+                    throw new Error(mt("该 MCP 名称已存在，请编辑原服务。"));
                   let value: any;
                   try {
                     value = JSON.parse(mcpEditor.json);
                   } catch {
-                    throw new Error("JSON 格式错误。");
+                    throw new Error(mt("JSON 格式错误。"));
                   }
                   await saveMcp(mcpEditor.name, validateMcp(value));
                 })
               }
             >
-              保存
-            </Button>
+              {mt("保存")}</Button>
           </footer>
         </Modal>
       )}
       {promptEditor && (
         <Modal
-          title="编辑提示词"
+          title={mt("编辑提示词")}
           busy={busy}
           onClose={() => setPromptEditor(null)}
         >
           <div className="modal-body">
             {error && <p className="inline-warning">{error}</p>}
             <label className="field">
-              <span>名称</span>
+              <span>{mt("名称")}</span>
               <input
                 maxLength={100}
                 value={promptEditor.draft.name}
@@ -2079,7 +1930,7 @@ export function App() {
               />
             </label>
             <label className="field">
-              <span>说明</span>
+              <span>{mt("说明")}</span>
               <input
                 value={promptEditor.draft.description ?? ""}
                 onChange={(e) =>
@@ -2093,7 +1944,7 @@ export function App() {
               />
             </label>
             <label className="field">
-              <span>提示词内容 · Markdown</span>
+              <span>{mt("提示词内容 · Markdown")}</span>
               <textarea
                 rows={15}
                 value={promptEditor.draft.content}
@@ -2105,36 +1956,34 @@ export function App() {
               />
             </label>
             <p className="muted">
-              保存到提示库。选择“启用”后才会写入 AGENTS.md。
-            </p>
+              {mt("保存到提示库。选择“启用”后才会写入 AGENTS.md。")}</p>
           </div>
           <footer className="modal-footer">
             <Button
               variant="neutral"
               disabled={busy || !promptEditor.draft.content}
               onClick={() =>
-                action("导出提示词…", async () => {
+                action(mt("导出提示词…"), async () => {
                   await invoke("exportFile", {
                     text: promptEditor.draft.content,
                     name: "AGENTS.md",
                   });
-                  setNotice("提示词已导出。");
+                  setNotice(mt("提示词已导出。"));
                 })
               }
             >
               <Download size={15} />
-              导出
-            </Button>
+              {mt("导出")}</Button>
             <Button
               disabled={busy}
               onClick={() =>
-                action("保存提示词…", async () => {
+                action(mt("保存提示词…"), async () => {
                   const draft = {
                     ...promptEditor.draft,
                     updatedAt: Date.now(),
                   };
                   if (!draft.name.trim() || !draft.content.trim())
-                    throw new Error("请输入名称和内容。");
+                    throw new Error(mt("请输入名称和内容。"));
                   const all = state.prompts ?? [];
                   await savePrompts(
                     all.some((p) => p.id === draft.id)
@@ -2145,14 +1994,13 @@ export function App() {
                 })
               }
             >
-              保存
-            </Button>
+              {mt("保存")}</Button>
           </footer>
         </Modal>
       )}
       {skillEditor && (
         <Modal
-          title={skillEditor.create ? "导入技能" : "技能文档"}
+          title={skillEditor.create ? mt("导入技能") : mt("技能文档")}
           busy={busy}
           onClose={() => setSkillEditor(null)}
         >
@@ -2160,7 +2008,7 @@ export function App() {
             {error && <p className="inline-warning">{error}</p>}
             {skillEditor.create && (
               <label className="field">
-                <span>技能目录名</span>
+                <span>{mt("技能目录名")}</span>
                 <input
                   value={skillEditor.folder}
                   onChange={(e) =>
@@ -2168,8 +2016,7 @@ export function App() {
                   }
                 />
                 <small>
-                  仅字母、数字、下划线、连字符；保存为 skills/目录名/SKILL.md。
-                </small>
+                  {mt("仅字母、数字、下划线、连字符；保存为 skills/目录名/SKILL.md。")}</small>
               </label>
             )}
             <p className="muted break-word">{skillEditor.file.path}</p>
@@ -2191,8 +2038,7 @@ export function App() {
               />
             </label>
             <p className="muted">
-              此处不会执行技能内的命令。保存后在 Codex 新会话确认加载。
-            </p>
+              {mt("此处不会执行技能内的命令。保存后在 Codex 新会话确认加载。")}</p>
           </div>
           <footer className="modal-footer">
             <Button
@@ -2200,8 +2046,7 @@ export function App() {
               disabled={busy}
               onClick={() => setSkillEditor(null)}
             >
-              关闭
-            </Button>
+              {mt("关闭")}</Button>
             <Button
               disabled={
                 busy ||
@@ -2211,20 +2056,20 @@ export function App() {
                   ))
               }
               onClick={() =>
-                action("保存技能…", async () => {
+                action(mt("保存技能…"), async () => {
                   skillMetadata(skillEditor.draft);
                   const target = skillEditor.create
                     ? "skills/" + skillEditor.folder + "/SKILL.md"
                     : skillEditor.file.path;
                   if (!/^skills\/[A-Za-z0-9_-]{1,80}\/SKILL\.md$/.test(target))
-                    throw new Error("技能目录名无效。");
+                    throw new Error(mt("技能目录名无效。"));
                   const before = skillEditor.create
                     ? await invoke<TextDocument>("readDocument", {
                         path: target,
                       })
                     : skillEditor.file;
                   if (skillEditor.create && before.text !== null)
-                    throw new Error("该技能已存在，请从列表打开后编辑。");
+                    throw new Error(mt("该技能已存在，请从列表打开后编辑。"));
                   await invoke("saveDocument", {
                     path: target,
                     text: skillEditor.draft,
@@ -2233,12 +2078,11 @@ export function App() {
                   setState(await invoke("bootstrap"));
                   setCatalog(await invoke("catalog", { kind: "skills" }));
                   setSkillEditor(null);
-                  setNotice("技能文档已保存。");
+                  setNotice(mt("技能文档已保存。"));
                 })
               }
             >
-              保存
-            </Button>
+              {mt("保存")}</Button>
           </footer>
         </Modal>
       )}
@@ -2254,15 +2098,15 @@ export function App() {
               disabled={busy}
               onClick={() => setDialog(null)}
             >
-              {dialog.confirm ? "取消" : "关闭"}
+              {dialog.confirm ? mt("取消") : mt("关闭")}
             </Button>
             {dialog.confirm && (
               <Button
                 variant={dialog.danger ? "destructive" : "solid"}
                 disabled={busy}
-                onClick={() => action("正在处理…", dialog.confirm!)}
+                onClick={() => action(mt("正在处理…"), dialog.confirm!)}
               >
-                {dialog.label ?? "确认"}
+                {dialog.label ?? mt("确认")}
               </Button>
             )}
           </footer>

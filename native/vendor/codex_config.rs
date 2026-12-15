@@ -49,16 +49,21 @@ pub(crate) const CODEX_WEB_SEARCH_DISABLED: &str = "disabled";
 /// - the model id's brand prefix (after stripping any `vendor/` path segment).
 ///
 /// Verified 2026-06-28 doc audit — reject: MiMo (hard 400), LongCat (official
-/// config ships `web_search = "disabled"`), MiniMax (tool-type enum `['function']`
-/// only), and Qwen3-Coder models (百炼 marks built-in tools unsupported for
-/// the coder series). Deliberately NOT listed by host: 火山方舟豆包, general
-/// 阿里百炼 Qwen models that support built-in web_search, and GPT-native relays.
+/// config ships `web_search = "disabled"`), and Qwen3-Coder models (百炼 marks
+/// built-in tools unsupported for the coder series).
+///
+/// 2026-12-14 re-audit removed MiniMax (`minimax.io` / `minimax.cn` /
+/// `minimaxi.com` + `minimax` prefix: its Server Tools guide documents
+/// `{"type":"web_search"}` on `/v1/responses`, #10519) and Zhipu (`bigmodel.cn`
+/// / `z.ai` + `glm` prefix: the `/api/v1` Responses spec lists server-executed
+/// `web_search`; the #6944 400 came from the Chat endpoint `/api/coding/paas/v4`,
+/// and DigitalOcean / DeepInfra / 百炼 / TokenHub serve GLM with working search).
+/// Deliberately NOT listed: Kimi, DeepSeek, 火山方舟 / BytePlus, 阿里百炼 /
+/// QwenCloud, 腾讯 TokenHub (search works once its add-on is activated), and
+/// GPT-native relays — all document hosted web_search support.
 const CODEX_WEB_SEARCH_REJECT_HOSTS: &[&str] = &[
     "xiaomimimo.com", // Xiaomi MiMo (api.xiaomimimo.com, token-plan-cn.xiaomimimo.com)
     "longcat.chat",   // Meituan LongCat (api.longcat.chat)
-    "minimax.io",     // MiniMax global (api.minimax.io)
-    "minimax.cn",     // MiniMax CN (current official endpoint)
-    "minimaxi.com",   // MiniMax CN (legacy endpoint)
     // StepFun Responses API currently supports only `function` tools:
     // platform.stepfun.com/docs/zh/api-reference/responses/responses-create
     "stepfun.com",
@@ -68,22 +73,29 @@ const CODEX_WEB_SEARCH_REJECT_HOSTS: &[&str] = &[
     // (cloud.baidu.com/doc/qianfan-docs/s/4mi400l1m). Host-exact; Qianfan's
     // Chat plans on the same domain are ProxyChat and never consult this list.
     "qianfan.baidubce.com",
-    // Conservative (unverified): iFlytek Astron Coding Plan fronts third-party
-    // models behind one Responses gateway with no documented hosted-tool
-    // support (www.xfyun.cn/doc/spark/CodingPlan.html).
+    // iFlytek Astron MaaS (Coding / Token Plan gateways on *.xf-yun.com): the
+    // MaaS Responses doc (www.xfyun.cn/doc/spark/MaaS-OpenAI-Responses.html)
+    // lists hosted tools incl. web_search as unsupported; `tools` accepts only
+    // `function`, any other type returns 400 / 20003. The doc's example host is
+    // tokens.xf-yun.com; same platform as the Coding Plan gateway.
     "xf-yun.com",
-    // Zhipu GLM CN / global (open.bigmodel.cn, api.z.ai): the native Responses
-    // gateway's tool-type enum is `function | web_search_preview |
-    // code_interpreter | mcp` (verbatim from the #6944 400 body) — Codex's
-    // `web_search` hosted tool is not in it. Matched on host labels (see
-    // `codex_url_host_matches_any`), so `xyz.ai` never collides with `z.ai`.
-    "bigmodel.cn",
-    "z.ai",
+    // China Telecom TeleAI MaaS (api-maas.teleai.com.cn): the Responses doc
+    // (updated 2026-12-04) accepts only `function` tools and lists web_search
+    // as unsupported for every MaaS model (Xing*, TeleChat3); the official Codex
+    // guide ships `web_search = "disabled"`. Vendor report (2026-12-14):
+    // Xing4.1-Preview returns 400 `InternalError.Algo.InvalidParameter`. Host,
+    // not a `xing` prefix, so TeleChat3 is covered too.
+    "teleai.com.cn",
+    // Conservative (no 400 observed): Ollama Cloud (ollama.com/v1) does not
+    // support built-in web search per its OpenAI-compatibility doc; its preset
+    // default glm-5.3 used to be caught by the since-removed `glm` prefix.
+    // Host-exact label match, so local Ollama on localhost is untouched.
+    "ollama.com",
 ];
 
 /// Brand prefixes of models whose native gateways reject `web_search`, matched
 /// against the model id's last `/`-segment so aggregator ids like
-/// `MiniMaxAI/MiniMax-M3` are caught. Exact brand names (not a fuzzy heuristic),
+/// `XiaomiMiMo/MiMo-V2.5` are caught. Exact brand names (not a fuzzy heuristic),
 /// so a supporting gateway is never wrongly matched.
 ///
 /// `gemini`: Google ships no native `/responses` endpoint, so a Gemini model on a
@@ -93,7 +105,7 @@ const CODEX_WEB_SEARCH_REJECT_HOSTS: &[&str] = &[
 /// requires a native upstream" #10173). Gemini over Chat Completions (the
 /// official preset) is ProxyChat and never consults this list.
 const CODEX_WEB_SEARCH_REJECT_MODEL_PREFIXES: &[&str] =
-    &["mimo", "longcat", "minimax", "qwen3-coder", "glm", "gemini"];
+    &["mimo", "longcat", "qwen3-coder", "gemini"];
 
 /// The URL without its `scheme://`, or the whole input when it has none. Only a
 /// real scheme (a letter, then letters, digits, `+`, `-`, `.`) counts, so a
@@ -286,8 +298,9 @@ impl CodexCatalogToolProfile {
 }
 
 /// Reserved built-in provider IDs from OpenAI Codex's config/model-provider
-/// catalog. Keep in sync with Codex `RESERVED_MODEL_PROVIDER_IDS` (0.149:
-/// exactly these five; 0.148 is the same minus `amazon-bedrock-runtime`).
+/// catalog. Keep in sync with Codex `RESERVED_MODEL_PROVIDER_IDS` in
+/// codex-rs/config/src/config_toml.rs (0.177.3: exactly these six; `gcp` is
+/// newer than 0.149, and 0.148 also lacks `amazon-bedrock-runtime`).
 /// `oss` / `ollama-chat` are NOT reserved on 0.148/0.149 — both load as
 /// ordinary custom tables — so listing them here would strand their bearer
 /// token in the ignored top level. The frontend copy in codexConfigUtils.ts
@@ -295,6 +308,7 @@ impl CodexCatalogToolProfile {
 pub(crate) const CODEX_RESERVED_MODEL_PROVIDER_IDS: &[&str] = &[
     "amazon-bedrock",
     "amazon-bedrock-runtime",
+    "gcp",
     "openai",
     "ollama",
     "lmstudio",
@@ -856,6 +870,92 @@ pub fn sync_codex_managed_oauth_live_auth_after_refresh(
     Ok(true)
 }
 
+const CODEX_UNMANAGED_MCP_SERVERS: &[&str] = &["node_repl", "computer-use"];
+
+/// Codex 自己生成和更新的 MCP 条目（如 `node_repl`、`computer-use`）。
+/// 它们指向 Codex 自带或版本化的运行时路径，Codex 升级或启停功能后会自行更新，
+/// 因此不能由 CC Switch 的数据库快照接管。
+pub(crate) fn is_codex_unmanaged_mcp_server(id: &str) -> bool {
+    CODEX_UNMANAGED_MCP_SERVERS.contains(&id)
+}
+
+/// 整文件重写 `config.toml` 时保留 Codex 自管 MCP 的 live 状态。
+///
+/// 只从 live 复制当前仍存在的条目；live 已删除时不会用旧快照把它复活。
+/// 普通用户 MCP 不受影响。
+pub(crate) fn preserve_codex_unmanaged_mcp_servers(
+    live_text: &str,
+    proposed_text: &str,
+) -> Result<String, AppError> {
+    let mut proposed = proposed_text
+        .parse::<DocumentMut>()
+        .map_err(|e| AppError::McpValidation(format!("解析 proposed config.toml 失败: {e}")))?;
+    let live = if live_text.trim().is_empty() {
+        DocumentMut::new()
+    } else {
+        live_text
+            .parse::<DocumentMut>()
+            .map_err(|e| AppError::McpValidation(format!("解析 live config.toml 失败: {e}")))?
+    };
+
+    for id in CODEX_UNMANAGED_MCP_SERVERS {
+        remove_mcp_entry_from_doc(&mut proposed, id);
+        if let Some(entry) = live
+            .get("mcp_servers")
+            .and_then(|servers| servers.get(id))
+            .cloned()
+        {
+            let servers = ensure_mcp_table(proposed.as_table_mut(), "mcp_servers");
+            servers.insert(id, entry);
+        }
+        if let Some(entry) = live
+            .get("mcp")
+            .and_then(|mcp| mcp.get("servers"))
+            .and_then(|servers| servers.get(id))
+            .cloned()
+        {
+            let mcp = ensure_mcp_table(proposed.as_table_mut(), "mcp");
+            let servers = ensure_mcp_table(mcp, "servers");
+            servers.insert(id, entry);
+        }
+    }
+
+    Ok(proposed.to_string())
+}
+
+fn remove_mcp_entry_from_doc(doc: &mut DocumentMut, id: &str) {
+    if let Some(servers) = doc
+        .get_mut("mcp_servers")
+        .and_then(toml_edit::Item::as_table_like_mut)
+    {
+        servers.remove(id);
+    }
+    if let Some(servers) = doc
+        .get_mut("mcp")
+        .and_then(|mcp| mcp.get_mut("servers"))
+        .and_then(toml_edit::Item::as_table_like_mut)
+    {
+        servers.remove(id);
+    }
+}
+
+fn ensure_mcp_table<'a>(
+    parent: &'a mut dyn toml_edit::TableLike,
+    key: &str,
+) -> &'a mut dyn toml_edit::TableLike {
+    if parent
+        .get(key)
+        .and_then(toml_edit::Item::as_table_like)
+        .is_none()
+    {
+        parent.insert(key, toml_edit::Item::Table(toml_edit::Table::new()));
+    }
+    parent
+        .get_mut(key)
+        .and_then(toml_edit::Item::as_table_like_mut)
+        .expect("MCP table was normalized above")
+}
+
 /// 获取 Codex config.toml 路径
 pub fn get_codex_config_path() -> PathBuf {
     get_codex_config_dir().join("config.toml")
@@ -889,10 +989,22 @@ pub fn write_codex_live_atomic(
         None
     };
 
-    // 准备写入内容
+    // 准备写入内容。整文件写入口也必须保留 Codex 自管 MCP，避免旧快照或
+    // 空配置把 node_repl、computer-use 等自管运行时配置覆盖掉。
     let cfg_text = match config_text_opt {
         Some(s) => s.to_string(),
         None => String::new(),
+    };
+    let cfg_text = if let Some(old_bytes) = &_old_config {
+        let old_text = std::str::from_utf8(old_bytes).map_err(|e| {
+            AppError::io(
+                &config_path,
+                std::io::Error::new(std::io::ErrorKind::InvalidData, e),
+            )
+        })?;
+        preserve_codex_unmanaged_mcp_servers(old_text, &cfg_text)?
+    } else {
+        cfg_text
     };
     if !cfg_text.trim().is_empty() {
         toml::from_str::<toml::Table>(&cfg_text).map_err(|e| AppError::toml(&config_path, e))?;
@@ -1281,7 +1393,18 @@ fn codex_catalog_input_modalities(
         ImageInputCapability::Unsupported => &["text"][..],
         ImageInputCapability::Supported | ImageInputCapability::Unknown => &["text", "image"][..],
     };
-    modalities.iter().map(|item| (*item).to_string()).collect()
+    let mut modalities: Vec<String> = modalities.iter().map(|item| (*item).to_string()).collect();
+    // 音频只认声明，不推断：没声明时 Codex 把音频附件当路径发成文字，请求照常成功；
+    // 声明了它才发 `input_audio`，接不了音频的上游会直接拒收。
+    let declares_audio = declared_modalities.is_some_and(|items| {
+        items
+            .iter()
+            .any(|item| item.trim().eq_ignore_ascii_case("audio"))
+    });
+    if declares_audio {
+        modalities.push("audio".to_string());
+    }
+    modalities
 }
 
 /// Canonical reasoning effort levels Codex understands, with the same
@@ -1538,7 +1661,14 @@ struct CodexCatalogModelSpec {
     default_reasoning_level: Option<String>,
     fast: Option<bool>,
     lite: Option<bool>,
+    /// Per-row override for `tool_mode`, one of [`CODEX_CATALOG_TOOL_MODES`].
+    /// Only written for `NativeResponses`, see [`apply_codex_per_model_tiers`].
+    tool_mode: Option<String>,
 }
+
+/// 逐行能选的工具模式。Codex 还认 `code_mode`（直接调用和 Code Mode 都给），工具一个不少，
+/// 用不上；值不认识时 Codex 当没写。
+const CODEX_CATALOG_TOOL_MODES: &[&str] = &["direct", "code_mode_only"];
 
 fn codex_catalog_model_specs(settings: &Value) -> Vec<CodexCatalogModelSpec> {
     let Some(models) = settings
@@ -1637,6 +1767,12 @@ fn codex_catalog_model_specs(settings: &Value) -> Vec<CodexCatalogModelSpec> {
             default_reasoning_level,
             fast: model_config.get("fast").and_then(Value::as_bool),
             lite: model_config.get("lite").and_then(Value::as_bool),
+            tool_mode: model_config
+                .get("toolMode")
+                .or_else(|| model_config.get("tool_mode"))
+                .and_then(Value::as_str)
+                .filter(|mode| CODEX_CATALOG_TOOL_MODES.contains(mode))
+                .map(str::to_string),
         });
     }
 
@@ -1664,15 +1800,21 @@ const CODEX_DESKTOP_CLI_IN_BUNDLE: &[&str] = &[
     "Contents/Resources/codex",
 ];
 
+/// Linux 桌面版自带的 Codex CLI（相对根目录）：ChatGPT 的 `.deb` 包装在
+/// `/usr/lib/chatgpt/resources/codex`（`dpkg -S` 归属 `chatgpt` 包，#10445）。
+#[cfg(any(target_os = "linux", test))]
+const CODEX_DESKTOP_CLI_LINUX: &[&str] = &["usr/lib/chatgpt/resources/codex"];
+
 /// 新结构的 bundle 里，自带 CLI 的包描述（`version` 字段就是它的版本）。旧结构没有。
 const CODEX_DESKTOP_CLI_PACKAGE_IN_BUNDLE: &str = "Contents/Resources/codex-cli/codex-package.json";
 
-/// 桌面版自带的 Codex CLI 的版本，读文件、不跑子进程：
+/// 桌面版自带的 Codex CLI 的版本：
 ///
-/// - macOS：ChatGPT.app / Codex.app 里 `codex-cli/codex-package.json` 的 `version`；
+/// - macOS：ChatGPT.app / Codex.app 里 `codex-cli/codex-package.json` 的 `version`（读文件）；
 /// - Windows：`%LOCALAPPDATA%\OpenAI\Codex\bin` 下装着 `codex.exe` 的版本目录名（微软商店
 ///   MSIX 包的 `app\resources` 里没有类似 `codex-package.json` 的 CLI 版本文件，这里保持
-///   不拉起子进程）。
+///   不拉起子进程）；
+/// - Linux：ChatGPT `.deb` 包随附的 CLI 装着时跑一次它的 `--version`（#10554）。
 ///
 /// 桌面版自动更新后、用它建新对话之前，Codex 线程里记的还都是旧版本，而只装桌面版的人 PATH
 /// 上又没有 `codex`：不看这里就一直按旧版本拉官方模型列表。版本号认不认得由调用方判断。
@@ -1708,7 +1850,31 @@ fn codex_desktop_cli_versions_in(home: &Path) -> Vec<String> {
         }
     }
 
+    #[cfg(target_os = "linux")]
+    versions.extend(linux_desktop_codex_cli_versions(Path::new("/")));
+
     versions
+}
+
+/// `root` 下 Linux 桌面版自带的 Codex CLI 报的版本（装着、`--version` 跑得通的才算）。
+/// `root` 只为测试可换（测试用 shell 脚本冒充，只在 Unix 上跑）。
+#[cfg(any(target_os = "linux", all(test, unix)))]
+fn linux_desktop_codex_cli_versions(root: &Path) -> Vec<String> {
+    let mut candidates = Vec::new();
+    push_linux_desktop_codex_cli_candidates(&mut candidates, &mut HashSet::new(), root);
+    candidates
+        .into_iter()
+        .filter_map(|candidate| {
+            let output = codex_cli_command(&candidate, &["--version"], None)
+                .output()
+                .ok()?;
+            output
+                .status
+                .success()
+                .then(|| parse_codex_cli_version(&String::from_utf8_lossy(&output.stdout)))
+                .flatten()
+        })
+        .collect()
 }
 
 /// `versions_dir` 下装着 `exe` 的子目录名（桌面版按版本号建目录）。
@@ -2059,7 +2225,8 @@ fn codex_desktop_cli_in(home: &Path) -> Option<PathBuf> {
 ///   排在前面，不管装在哪个目录（别的系统上不存在，自然跳过）；
 /// - Windows：先取微软商店 MSIX 安装包（`OpenAI.Codex_*`，按包版本号从高到低）里的
 ///   `app\resources\codex.exe`，再兜底 `%LOCALAPPDATA%\OpenAI\Codex\bin\<版本>\codex.exe`
-///   （按修改时间从新到旧）。
+///   （按修改时间从新到旧）；
+/// - Linux：ChatGPT `.deb` 包里的 `/usr/lib/chatgpt/resources/codex`（见 [`CODEX_DESKTOP_CLI_LINUX`]）。
 fn push_desktop_codex_cli_candidates(
     candidates: &mut Vec<PathBuf>,
     seen: &mut HashSet<String>,
@@ -2095,6 +2262,21 @@ fn push_desktop_codex_cli_candidates(
                 "codex.exe",
             );
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    push_linux_desktop_codex_cli_candidates(candidates, seen, Path::new("/"));
+}
+
+/// `root` 下 Linux 桌面版自带的 Codex CLI（存在的才加）。`root` 只为测试可换。
+#[cfg(any(target_os = "linux", test))]
+fn push_linux_desktop_codex_cli_candidates(
+    candidates: &mut Vec<PathBuf>,
+    seen: &mut HashSet<String>,
+    root: &Path,
+) {
+    for relative in CODEX_DESKTOP_CLI_LINUX {
+        push_existing_codex_cli_candidate(candidates, seen, root.join(relative));
     }
 }
 
@@ -2700,8 +2882,9 @@ fn codex_model_catalog_from_settings(
     Ok(Some(catalog))
 }
 
-/// 模型列表里逐行设的 Fast / Lite（`modelCatalog.models[].fast` / `.lite`），覆盖旧版卡上的
-/// 「保留官方 Fast 档」和 Lite 的默认值（显式目录行默认不用 Lite），聚合下也生效。只在原生 Responses 下写进
+/// 模型列表里逐行设的 Fast / Lite / 工具模式（`modelCatalog.models[].fast` / `.lite` /
+/// `.toolMode`），覆盖旧版卡上的「保留官方 Fast 档」、Lite 的默认值（显式目录行默认不用 Lite）和
+/// 模板或官方条目的 `tool_mode`，聚合下也生效。只在原生 Responses 下写进
 /// 目录：Chat / Anthropic 转换不认识这些字段。不论哪种格式都留 `cc_switch_*` 标记，编辑当前卡时
 /// 从 live 目录反向解析才还原得出用户的选择。
 fn apply_codex_per_model_tiers(
@@ -2725,6 +2908,9 @@ fn apply_codex_per_model_tiers(
         if let Some(lite) = spec.lite {
             obj.insert("cc_switch_lite".into(), json!(lite));
         }
+        if let Some(mode) = &spec.tool_mode {
+            obj.insert("cc_switch_tool_mode".into(), json!(mode));
+        }
         if !native {
             continue;
         }
@@ -2739,6 +2925,9 @@ fn apply_codex_per_model_tiers(
         }
         if let Some(lite) = spec.lite {
             obj.insert("use_responses_lite".into(), json!(lite));
+        }
+        if let Some(mode) = &spec.tool_mode {
+            obj.insert("tool_mode".into(), json!(mode));
         }
     }
 }
@@ -3258,11 +3447,11 @@ const CODEX_STACK_COMP_HASH: &str = "cc-switch";
 /// （#8676）。所以协议不同就分开：跨组切换先用上一家压缩，把对方协议的调用收进摘要；
 /// 组内切换照旧不压缩（#8485）。代价是跨组切换时上一家若不可用，压缩会失败，#8485 在这条
 /// 路径上回来；组内换一家或新开会话都能绕开。direct 行沿用 [`CODEX_STACK_COMP_HASH`]，
-/// 老会话记下的值不变。
+/// 老会话记下的值不变；逐行选了直接调用的行写着 `tool_mode: "direct"`，和没写的是同一组。
 fn join_stack_history(obj: &mut serde_json::Map<String, Value>) {
     let comp_hash = match obj.get("tool_mode").and_then(Value::as_str) {
-        Some(mode) => format!("{CODEX_STACK_COMP_HASH}-{mode}"),
-        None => CODEX_STACK_COMP_HASH.to_string(),
+        Some(mode) if mode != "direct" => format!("{CODEX_STACK_COMP_HASH}-{mode}"),
+        _ => CODEX_STACK_COMP_HASH.to_string(),
     };
     obj.insert("comp_hash".to_string(), json!(comp_hash));
 }
@@ -3741,6 +3930,9 @@ fn build_simplified_catalog_from_texts(config_text: &str, catalog_text: &str) ->
                 if let Some(fast) = entry.get("cc_switch_fast").and_then(Value::as_bool) {
                     restored["fast"] = json!(fast);
                 }
+                if let Some(mode) = entry.get("cc_switch_tool_mode").and_then(Value::as_str) {
+                    restored["toolMode"] = json!(mode);
+                }
                 entries.push(restored);
                 continue;
             }
@@ -3753,6 +3945,9 @@ fn build_simplified_catalog_from_texts(config_text: &str, catalog_text: &str) ->
         }
         if let Some(fast) = entry.get("cc_switch_fast").and_then(Value::as_bool) {
             obj.insert("fast".into(), json!(fast));
+        }
+        if let Some(mode) = entry.get("cc_switch_tool_mode").and_then(Value::as_str) {
+            obj.insert("toolMode".into(), json!(mode));
         }
 
         if let Some(display_name) = entry
